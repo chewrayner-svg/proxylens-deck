@@ -86,7 +86,7 @@ function Overlay({ s }) {
               <div key={x.n} className="step in" style={st()}>
                 <div className="step-n">{x.n}</div>
                 <div className="step-title">{x.title}</div>
-                <div className="step-body">{x.body}</div>
+                {x.body && <div className="step-body">{x.body}</div>}
               </div>
             ))}
           </div>
@@ -105,7 +105,7 @@ function Overlay({ s }) {
               <div key={t.name} className={`tier in ${t.highlight ? 'tier-hl' : ''}`} style={st()}>
                 <div className="tier-name">{t.name}</div>
                 <div className="tier-price">{t.price}</div>
-                <div className="tier-body">{t.body}</div>
+                {t.body && <div className="tier-body">{t.body}</div>}
               </div>
             ))}
           </div>
@@ -117,7 +117,7 @@ function Overlay({ s }) {
               <div key={m.tag} className="market-row in" style={st()}>
                 <div className="market-tag">{m.tag}</div>
                 <div className="market-value">{m.value}</div>
-                <div className="market-body">{m.body}</div>
+                {m.body && <div className="market-body">{m.body}</div>}
               </div>
             ))}
           </div>
@@ -147,7 +147,9 @@ function Overlay({ s }) {
           <div className="team">
             {s.team.map((m) => (
               <div key={m.name} className="member in" style={st()}>
-                <div className="avatar">{m.name[0]}</div>
+                {m.photo
+                  ? <img className="photo" src={m.photo} alt={m.name} />
+                  : <div className="avatar">{m.name[0]}</div>}
                 <div>
                   <div className="member-name">{m.name}</div>
                   <div className="member-body">{m.body}</div>
@@ -195,7 +197,6 @@ function Overlay({ s }) {
         {s.callout && <p className="callout in" style={st()}>{s.callout}</p>}
         {s.note && <p className="note in" style={st()}>{s.note}</p>}
       </div>
-      {s.source && <p className="source">{s.source}</p>}
     </div>
   )
 }

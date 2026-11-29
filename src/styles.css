@@ -97,13 +97,13 @@ body {
 .tier-hl { border-color: var(--blue); background: rgba(29, 78, 216, 0.22); }
 .tier-name { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .tier-hl .tier-name { color: var(--blue); }
-.tier-price { margin-top: 0.5rem; font-size: 1.35rem; font-weight: 800; }
+.tier-price { margin-top: 0.5rem; font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; }
 .tier-body { margin-top: 0.4rem; font-size: 0.9rem; color: #cbd5e1; line-height: 1.4; }
 
 .market { display: grid; gap: 1.2rem; margin-top: 1.8rem; }
-.market-row { display: grid; grid-template-columns: 3.2rem 9rem 1fr; align-items: baseline; gap: 1rem; }
+.market-row { display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline; gap: 1rem; }
 .market-tag { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; color: var(--blue); }
-.market-value { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; }
+.market-value { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; }
 .market-body { color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
 
 .table { margin-top: 1.6rem; border-collapse: collapse; width: 100%; font-size: 0.9rem; }
@@ -116,8 +116,9 @@ body {
 .table tr.ours td.row-name { color: var(--blue); font-weight: 800; }
 .table tr.ours td.yes { color: #93c5fd; }
 
-.team { display: grid; gap: 1.2rem; margin-top: 2rem; }
-.member { display: flex; align-items: center; gap: 1.1rem; }
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); gap: 1.4rem; margin-top: 2.2rem; }
+.member { display: flex; flex-direction: column; gap: 0.8rem; }
+.photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.8); }
 .avatar {
   width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); font-weight: 800; font-size: 1.6rem;
@@ -140,14 +141,9 @@ body {
   margin-top: 1.8rem; padding: 1.1rem 1.3rem; border-radius: 14px; background: var(--card);
   border: 1px solid var(--line); border-left: 3px solid var(--cyan); max-width: 640px;
 }
-.quote p { font-size: 1.05rem; line-height: 1.5; color: #e2e8f0; }
+.quote p { font-size: 1.5rem; line-height: 1.35; font-weight: 600; color: #e2e8f0; }
 .quote cite { display: block; margin-top: 0.6rem; font-style: normal; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: #4ade80; }
 
-.source {
-  position: absolute; left: 5.5vw; right: 30vw; bottom: 4.2vh;
-  font-size: 0.72rem; color: var(--faint); line-height: 1.4;
-  animation: fade 600ms var(--ease-out) 500ms both;
-}
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Persistent chrome */
