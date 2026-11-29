@@ -172,7 +172,7 @@ export const slides = [
       { n: '03', title: 'Free tier', body: 'Readers try it themselves' },
       { n: '04', title: 'Pro', body: 'Small funds subscribe' },
     ],
-    gtm: ['Then: voting platforms that pass votes through to clients'],
+    gtm: ['Then: partner with the research platforms smaller managers already use'],
   },
   {
     scene: 'team',
