@@ -188,14 +188,18 @@ export const slides = [
   {
     scene: 'agent',
     kicker: 'Next steps',
-    title: 'A sub-agent on every red flag.',
-    lede: 'Today one agent follows up on flags. Next, each red flag gets its own sub-agent that runs the due diligence an analyst would.',
+    title: 'Next: deeper research, in more languages.',
+    lede: 'Each red flag gets its own sub-agent that runs the due diligence an analyst would.',
     flow: [
       { n: '01', title: 'Flag', body: 'ProxyLens spots a red flag in the filing' },
       { n: '02', title: 'Assign', body: 'A sub-agent takes that flag' },
       { n: '03', title: 'Investigate', body: 'Other filings, news and company records' },
       { n: '04', title: 'Report', body: 'Findings with verified quotes' },
     ],
+    aside: {
+      label: 'More languages',
+      text: 'ProxyLens already reads Chinese filings. Next: more of the markets where governance is a big issue.',
+    },
     note: 'The agents gather the evidence. ProxyLens’s fixed rules still do the grading.',
   },
   {

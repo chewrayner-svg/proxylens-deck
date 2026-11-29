@@ -262,3 +262,7 @@ body {
 .label3d.price.tone-red { color: #fca5a5; }
 .label3d.axis { color: var(--faint); font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .label3d { transform: none; } }
+
+/* ── Aside: a second point under a flow ── */
+.aside { margin-top: 1.4rem; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 12px; background: var(--card); max-width: 56ch; }
+.aside p { margin-top: 0.35rem; color: #e2e8f0; font-size: 1rem; line-height: 1.45; }

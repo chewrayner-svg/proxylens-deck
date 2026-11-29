@@ -116,6 +116,13 @@ function Overlay({ s, leaving }) {
           </div>
         )}
 
+        {s.aside && (
+          <div className="aside in" style={st()}>
+            <span className="features-label">{s.aside.label}</span>
+            <p>{s.aside.text}</p>
+          </div>
+        )}
+
         {s.steps && (
           <div className="steps">
             {s.steps.map((x) => (
