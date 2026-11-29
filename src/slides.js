@@ -186,29 +186,23 @@ export const slides = [
     ],
   },
   {
+    scene: 'agent',
+    kicker: 'Next steps',
+    title: 'A sub-agent on every red flag.',
+    lede: 'Today one agent follows up on flags. Next, each red flag gets its own sub-agent that runs the due diligence an analyst would.',
+    flow: [
+      { n: '01', title: 'Flag', body: 'ProxyLens spots a red flag in the filing' },
+      { n: '02', title: 'Assign', body: 'A sub-agent takes that flag' },
+      { n: '03', title: 'Investigate', body: 'Other filings, news and company records' },
+      { n: '04', title: 'Report', body: 'Findings with verified quotes' },
+    ],
+    note: 'The agents gather the evidence. ProxyLens’s fixed rules still do the grading.',
+  },
+  {
     scene: 'finale',
     layout: 'cover',
     title: 'See the risk before it costs you.',
     lede: 'We’re looking for pilot users from small funds and family offices.',
     note: 'proxylens.lovable.app',
-  },
-
-  // ───────── BACKUP (Q&A) ─────────
-  {
-    scene: 'orbitBackup',
-    kicker: 'Backup · Red flags',
-    title: 'Read three lines, not 96 pages.',
-    lede: 'Each risk is ranked high, medium or low, with the page and quote it came from. An agent then chases each flag through the company’s other filings.',
-    stats: [
-      { value: '23s', label: 'to research Tesla’s flags', tone: 'blue' },
-      { value: '4', label: 'verified findings', tone: 'blue' },
-    ],
-  },
-  {
-    scene: 'moutai',
-    kicker: 'Backup · Works on Chinese filings',
-    title: 'Moutai pays its parent to use its own name.',
-    lede: '1.5% of branded sales goes to the state-owned parent for 106 trademarks. The chairman sits on both sides.',
-    stats: [{ value: '7 / 7', label: 'Chinese quotes verified, with translations', tone: 'blue' }],
   },
 ]
