@@ -49,32 +49,107 @@ function docTexture(highlightRow = -1) {
   return t
 }
 
-export function CameraRig({ index, reduced }) {
+// Smooth curves through every scene: the camera rides one, the glowing thread follows another.
+function useCurves(count) {
+  return useMemo(() => {
+    const pts = (off) => Array.from({ length: count }, (_, i) => scenePosition(i).add(off))
+    return {
+      cam: new THREE.CatmullRomCurve3(pts(CAM_OFFSET), false, 'centripetal'),
+      look: new THREE.CatmullRomCurve3(pts(LOOK_OFFSET), false, 'centripetal'),
+    }
+  }, [count])
+}
+
+export function CameraRig({ index, count, reduced }) {
   const { camera, pointer } = useThree()
-  // Start on whichever slide the URL asks for, with no fly-in on first load.
-  const base = useRef(scenePosition(index).add(CAM_OFFSET))
-  const look = useRef(scenePosition(index).add(LOOK_OFFSET))
+  const { cam, look } = useCurves(count)
+  // Progress along the path, measured in slides. Starts on the URL's slide with no fly-in.
+  const u = useRef({ v: index })
   const par = useRef(new THREE.Vector3())
-  const first = useRef(true)
+  const tmp = useMemo(() => ({ p: new THREE.Vector3(), l: new THREE.Vector3(), target: new THREE.Vector3() }), [])
 
   useEffect(() => {
-    const to = scenePosition(index).add(CAM_OFFSET)
-    const lt = scenePosition(index).add(LOOK_OFFSET)
-    const d = reduced || first.current ? 0 : 1.6
-    first.current = false
-    // On-screen movement: strong ease-in-out so the flight starts and lands softly.
-    gsap.to(base.current, { x: to.x, y: to.y, z: to.z, duration: d, ease: 'power3.inOut', overwrite: true })
-    gsap.to(look.current, { x: lt.x, y: lt.y, z: lt.z, duration: d, ease: 'power3.inOut', overwrite: true })
+    const jump = Math.abs(index - u.current.v)
+    // On-screen movement: strong ease-in-out. Longer jumps take a little longer, capped so Home/End never drags.
+    const d = reduced ? 0 : Math.min(1.3 + Math.max(0, jump - 1) * 0.2, 2.6)
+    gsap.to(u.current, { v: index, duration: d, ease: 'power3.inOut', overwrite: true })
   }, [index, reduced])
 
   useFrame((_, dt) => {
+    const t = THREE.MathUtils.clamp(u.current.v / Math.max(1, count - 1), 0, 1)
+    cam.getPoint(t, tmp.p)
+    look.getPoint(t, tmp.l)
     // Gentle parallax that follows the mouse with easing, never a hard snap.
     const k = reduced ? 0 : 1
-    par.current.lerp(new THREE.Vector3(pointer.x * 0.8 * k, pointer.y * 0.5 * k, 0), Math.min(1, dt * 2))
-    camera.position.copy(base.current).add(par.current)
-    camera.lookAt(look.current)
+    tmp.target.set(pointer.x * 0.6 * k, pointer.y * 0.35 * k, 0)
+    par.current.lerp(tmp.target, Math.min(1, dt * 2))
+    camera.position.copy(tmp.p).add(par.current)
+    camera.lookAt(tmp.l)
   })
   return null
+}
+
+// One thread runs through the whole talk, passing through a lens ring behind every scene.
+const HALO = new THREE.Vector3(0, 0, -6)
+function Thread({ count, reduced }) {
+  const curve = useMemo(() => {
+    const pts = Array.from({ length: count }, (_, i) => scenePosition(i).add(HALO))
+    const head = pts[0].clone().add(new THREE.Vector3(0, 0, 60))
+    const tail = pts[pts.length - 1].clone().add(new THREE.Vector3(0, 0, -60))
+    return new THREE.CatmullRomCurve3([head, ...pts, tail], false, 'centripetal')
+  }, [count])
+  const geo = useMemo(() => new THREE.TubeGeometry(curve, count * 60, 0.035, 6, false), [curve, count])
+  const sparks = useRef()
+  const N = 90
+  const dummy = useMemo(() => new THREE.Object3D(), [])
+  useFrame((s) => {
+    if (!sparks.current) return
+    const t = reduced ? 0 : s.clock.elapsedTime
+    for (let i = 0; i < N; i++) {
+      const f = (i / N + t * 0.004) % 1
+      curve.getPoint(f, dummy.position)
+      dummy.scale.setScalar(0.6 + 0.4 * Math.sin(t * 2 + i))
+      dummy.updateMatrix()
+      sparks.current.setMatrixAt(i, dummy.matrix)
+    }
+    sparks.current.instanceMatrix.needsUpdate = true
+  })
+  return (
+    <group>
+      <mesh geometry={geo}>
+        <meshBasicMaterial color={CYAN} transparent opacity={0.35} toneMapped={false} />
+      </mesh>
+      <instancedMesh ref={sparks} args={[null, null, N]}>
+        <sphereGeometry args={[0.09, 8, 8]} />
+        <meshBasicMaterial color="#bae6fd" toneMapped={false} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+// The ProxyLens ring: every scene is framed by the same lens.
+function Halo({ reduced }) {
+  const g = useRef()
+  useFrame((_, dt) => {
+    if (g.current && !reduced) g.current.rotation.z += dt * 0.05
+  })
+  return (
+    <group ref={g} position={HALO}>
+      <mesh>
+        <torusGeometry args={[5.6, 0.03, 8, 160]} />
+        <meshBasicMaterial color={CYAN} transparent opacity={0.45} toneMapped={false} />
+      </mesh>
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * Math.PI * 2
+        return (
+          <mesh key={i} position={[Math.cos(a) * 5.6, Math.sin(a) * 5.6, 0]} rotation={[0, 0, a]}>
+            <boxGeometry args={[i % 6 === 0 ? 0.5 : 0.22, 0.04, 0.04]} />
+            <meshBasicMaterial color={CYAN} transparent opacity={0.6} toneMapped={false} />
+          </mesh>
+        )
+      })}
+    </group>
+  )
 }
 
 function Spin({ children, speed = 0.15, axis = 'y', reduced }) {
@@ -110,7 +185,7 @@ function Lens({ scale = 1, reduced }) {
   )
 }
 
-function PageCloud({ count = 380, spread = [34, 20, 22], seed = 7, highlight = true, reduced }) {
+function PageCloud({ count = 150, spread = [11, 10, 9], seed = 7, highlight = true, reduced }) {
   const ref = useRef()
   const tex = useMemo(() => docTexture(), [])
   const hot = useMemo(() => docTexture(7), [])
@@ -118,7 +193,7 @@ function PageCloud({ count = 380, spread = [34, 20, 22], seed = 7, highlight = t
   const data = useMemo(() => {
     const r = rng(seed)
     return Array.from({ length: count }, () => ({
-      p: [(r() - 0.5) * spread[0], (r() - 0.5) * spread[1], (r() - 0.5) * spread[2] - 4],
+      p: [(r() - 0.5) * spread[0] + 1.5, (r() - 0.5) * spread[1], (r() - 0.5) * spread[2] - 2],
       rot: [(r() - 0.5) * 0.8, (r() - 0.5) * 1.2, (r() - 0.5) * 0.6],
       s: 0.7 + r() * 0.5,
       w: 0.2 + r() * 0.5,
@@ -147,7 +222,7 @@ function PageCloud({ count = 380, spread = [34, 20, 22], seed = 7, highlight = t
         <meshStandardMaterial map={tex} side={THREE.DoubleSide} transparent opacity={0.55} roughness={0.9} />
       </instancedMesh>
       {highlight && (
-        <mesh ref={hotRef} position={[0, 0.4, 4]} rotation={[0, -0.25, 0.04]}>
+        <mesh ref={hotRef} position={[0, 0.2, 3]} rotation={[0, -0.25, 0.04]}>
           <planeGeometry args={[3, 4]} />
           <meshStandardMaterial map={hot} emissive={RED} emissiveMap={hot} emissiveIntensity={0.8} side={THREE.DoubleSide} />
         </mesh>
@@ -160,9 +235,9 @@ function Prospectus({ reduced }) {
   const tex = useMemo(() => docTexture(), [])
   const hot = useMemo(() => docTexture(5), [])
   const flags = [
-    [-3.6, 2.6, 2.5, 0.25],
-    [3.4, 0.8, 3.2, -0.3],
-    [-2.8, -2.4, 3.6, 0.18],
+    [-2.6, 2.2, 2.5, 0.25],
+    [2.8, 0.6, 3.0, -0.3],
+    [-1.8, -2.4, 3.4, 0.18],
   ]
   return (
     <group>
@@ -188,7 +263,7 @@ function Divide({ reduced }) {
   const dots = useRef()
   const data = useMemo(() => {
     const r = rng(42)
-    return Array.from({ length: 520 }, () => [2 + r() * 11, -4.6 + r() * 0.2, (r() - 0.5) * 12])
+    return Array.from({ length: 420 }, () => [0.6 + r() * 4.4, -4.6 + r() * 0.2, (r() - 0.5) * 6])
   }, [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
   useEffect(() => {
@@ -201,9 +276,9 @@ function Divide({ reduced }) {
   }, [data, dummy])
   return (
     <Spin speed={0.06} reduced={reduced}>
-      {[[-6, 9], [-3.6, 7], [-8.2, 6]].map(([x, h], i) => (
+      {[[-2.6, 8], [-1.2, 6.5], [-4, 5.5]].map(([x, h], i) => (
         <mesh key={i} position={[x, -5 + h / 2, (i - 1) * 2]}>
-          <boxGeometry args={[1.6, h, 1.6]} />
+          <boxGeometry args={[1.1, h, 1.1]} />
           <meshStandardMaterial color={BLUE} emissive={BLUE} emissiveIntensity={0.9} />
         </mesh>
       ))}
@@ -219,18 +294,18 @@ function LensOverPages({ reduced }) {
   const lens = useRef()
   const tex = useMemo(() => docTexture(), [])
   useFrame((s) => {
-    if (lens.current && !reduced) lens.current.position.x = Math.sin(s.clock.elapsedTime * 0.5) * 4
+    if (lens.current && !reduced) lens.current.position.x = Math.sin(s.clock.elapsedTime * 0.5) * 2.2
   })
   return (
     <group rotation={[-0.35, 0, 0]}>
-      {Array.from({ length: 12 }, (_, i) => (
-        <mesh key={i} position={[((i % 6) - 2.5) * 2.6, Math.floor(i / 6) * -3.6 + 1.8, -1]}>
+      {Array.from({ length: 9 }, (_, i) => (
+        <mesh key={i} position={[((i % 3) - 1) * 2.6, (1 - Math.floor(i / 3)) * 3.5, -1]}>
           <planeGeometry args={[2.3, 3.2]} />
           <meshStandardMaterial map={tex} />
         </mesh>
       ))}
       <group ref={lens} position={[0, 0, 2.5]}>
-        <Lens scale={0.9} reduced={reduced} />
+        <Lens scale={0.7} reduced={reduced} />
       </group>
     </group>
   )
@@ -240,25 +315,19 @@ function Steps({ count = 4, reduced }) {
   return (
     <group>
       {Array.from({ length: count }, (_, i) => (
-        <group key={i} position={[(i - (count - 1) / 2) * 4, Math.sin(i) * 0.6, 0]}>
+        <group key={i} position={[(i - (count - 1) / 2) * 2.6, Math.sin(i) * 0.5, 0]}>
           <Spin speed={0.3 + i * 0.05} reduced={reduced}>
             <mesh>
-              <boxGeometry args={[1.8, 1.8, 1.8]} />
+              <boxGeometry args={[1.3, 1.3, 1.3]} />
               <meshStandardMaterial color={i === count - 1 ? BLUE : '#1e293b'} emissive={BLUE} emissiveIntensity={i === count - 1 ? 1.4 : 0.35} metalness={0.4} roughness={0.3} />
             </mesh>
           </Spin>
         </group>
       ))}
       <mesh rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.04, 0.04, (count - 1) * 4, 8]} />
+        <cylinderGeometry args={[0.04, 0.04, (count - 1) * 2.6, 8]} />
         <meshStandardMaterial color={CYAN} emissive={CYAN} emissiveIntensity={2} />
       </mesh>
-      {Array.from({ length: 6 }, (_, i) => (
-        <mesh key={'f' + i} position={[(i - 2.5) * 2, -3.6, 0]}>
-          <boxGeometry args={[0.7, 0.7, 0.7]} />
-          <meshStandardMaterial color="#334155" emissive={BLUE} emissiveIntensity={0.25} />
-        </mesh>
-      ))}
     </group>
   )
 }
@@ -267,7 +336,7 @@ function Orbit({ reduced }) {
   const g = useRef()
   const sats = useMemo(() => {
     const r = rng(11)
-    return Array.from({ length: 12 }, (_, i) => ({ rad: 3 + r() * 3, sp: 0.3 + r() * 0.5, ph: r() * 6.28, tilt: (r() - 0.5) * 1.2, hit: i % 3 === 0 }))
+    return Array.from({ length: 12 }, (_, i) => ({ rad: 2.6 + r() * 2, sp: 0.3 + r() * 0.5, ph: r() * 6.28, tilt: (r() - 0.5) * 1.2, hit: i % 3 === 0 }))
   }, [])
   const refs = useRef([])
   useFrame((s) => {
@@ -373,7 +442,7 @@ function Licence({ reduced }) {
       </mesh>
       <mesh position={[0, 1.6, 0]}>
         <sphereGeometry args={[0.45, 32, 32]} />
-        <meshStandardMaterial color="#fde68a" emissive="#f59e0b" emissiveIntensity={1.6} />
+        <meshStandardMaterial color="#e0f2fe" emissive={CYAN} emissiveIntensity={1.6} />
       </mesh>
     </group>
   )
@@ -435,7 +504,7 @@ function Team({ reduced }) {
 // Three lenses, one per investor preference, drifting apart then overlapping.
 function Lenses({ reduced }) {
   const refs = useRef([])
-  const cols = [BLUE, '#f59e0b', RED]
+  const cols = [BLUE, CYAN, RED]
   useFrame((s) => {
     const t = reduced ? 0 : s.clock.elapsedTime
     refs.current.forEach((g, i) => {
@@ -469,11 +538,15 @@ const SCENES = {
   steps: (p) => <Steps {...p} />,
   agent: (p) => <Orbit {...p} />,
   network: (p) => (
-    <group position={[3, 0, -3]}>
+    <group scale={0.72}>
       <Network {...p} />
     </group>
   ),
-  moutai: (p) => <Licence {...p} />,
+  moutai: (p) => (
+    <group scale={0.68} position={[-0.6, 0, 0]}>
+      <Licence {...p} />
+    </group>
+  ),
   pricing: (p) => (
     <Bars
       items={[
@@ -493,9 +566,17 @@ const SCENES = {
       {...p}
     />
   ),
-  grid: (p) => <Grid {...p} />,
-  team: (p) => <Team {...p} />,
-  finale: (p) => <Lens scale={1.8} {...p} />,
+  grid: (p) => (
+    <group scale={0.8}>
+      <Grid {...p} />
+    </group>
+  ),
+  team: (p) => (
+    <group scale={0.8}>
+      <Team {...p} />
+    </group>
+  ),
+  finale: (p) => <Lens scale={1.5} {...p} />,
 }
 
 export function World({ slides, reduced }) {
@@ -512,10 +593,12 @@ export function World({ slides, reduced }) {
         return (
           <group key={i} position={p}>
             <pointLight position={[4, 6, 8]} intensity={40} distance={30} color="#93c5fd" />
+            {s.layout !== 'cover' && <Halo reduced={reduced} />}
             {Scene && <Scene reduced={reduced} />}
           </group>
         )
       })}
+      <Thread count={slides.length} reduced={reduced} />
     </>
   )
 }

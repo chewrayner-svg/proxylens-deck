@@ -34,7 +34,15 @@ body {
   background: linear-gradient(90deg, rgba(7, 12, 23, 0.92) 0%, rgba(7, 12, 23, 0.7) 38%, rgba(7, 12, 23, 0) 62%);
 }
 .overlay.cover { background: radial-gradient(ellipse at 25% 50%, rgba(7, 12, 23, 0.85), rgba(7, 12, 23, 0) 60%); }
-.panel { max-width: min(860px, 56vw); pointer-events: auto; }
+.panel { max-width: min(680px, 44vw); pointer-events: auto; }
+
+/* Outgoing text: a quick fade up and away, faster than the entrance. */
+.overlay.leaving { background: none; z-index: 1; }
+.overlay.leaving .panel { animation: leave 240ms var(--ease-out) both; pointer-events: none; }
+.overlay.leaving .in { animation: none; }
+@keyframes leave {
+  to { opacity: 0; transform: translateY(-10px); filter: blur(4px); }
+}
 
 .in { animation: rise 640ms var(--ease-out) both; }
 @keyframes rise {
@@ -62,7 +70,8 @@ body {
 }
 
 .stats { display: flex; flex-wrap: wrap; gap: 2.2rem 3rem; margin-top: 2rem; }
-.stat { max-width: 15rem; }
+.stat { max-width: 22rem; }
+.stat-value { white-space: nowrap; }
 .stat-value { font-size: clamp(1.8rem, 3.1vw, 3.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
 .stat-label { margin-top: 0.55rem; font-size: 0.95rem; line-height: 1.4; color: var(--muted); }
 .tone-red .stat-value, .split-head.tone-red { color: var(--red); }
@@ -101,7 +110,7 @@ body {
 .tier-body { margin-top: 0.4rem; font-size: 0.9rem; color: #cbd5e1; line-height: 1.4; }
 
 .market { display: grid; gap: 1.2rem; margin-top: 1.8rem; }
-.market-row { display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline; gap: 1rem; }
+.market-row { display: grid; grid-template-columns: 3.2rem 12rem 1fr; align-items: baseline; gap: 1rem; }
 .market-tag { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; color: var(--blue); }
 .market-value { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; }
 .market-body { color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
@@ -182,5 +191,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .in { animation: fade 240ms ease both; }
+  .overlay.leaving .panel { animation: fade-out 160ms ease both; }
   .progress-bar { transition: none; }
 }
+
+@keyframes fade-out { to { opacity: 0; } }

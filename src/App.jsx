@@ -1,7 +1,7 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
-import { slides, sections } from './slides'
+import { slides } from './slides'
 
 // Presenter timer, toggled with T. Counts against the 5-minute limit.
 function Timer({ on }) {
@@ -35,9 +35,10 @@ function initialIndex() {
   return Number.isFinite(n) && n >= 1 && n <= slides.length ? n - 1 : 0
 }
 
-// Staggered entrance: each block gets a slightly later delay.
+// Staggered entrance: the first block starts as the camera is mid-flight,
+// so the text settles at the same moment the scene lands.
 let order = 0
-const st = () => ({ animationDelay: `${120 + order++ * 60}ms` })
+const st = () => ({ animationDelay: `${380 + order++ * 60}ms` })
 
 function Stat({ s }) {
   return (
@@ -48,11 +49,11 @@ function Stat({ s }) {
   )
 }
 
-function Overlay({ s }) {
+function Overlay({ s, leaving }) {
   order = 0
   const cover = s.layout === 'cover'
   return (
-    <div className={`overlay ${cover ? 'cover' : ''}`}>
+    <div className={`overlay ${cover ? 'cover' : ''} ${leaving ? 'leaving' : ''}`} aria-hidden={leaving || undefined}>
       <div className="panel">
         {s.kicker && <div className="kicker in" style={st()}>{s.kicker}</div>}
         <h1 className={`title in ${cover ? 'title-xl' : ''}`} style={st()}>{s.title}</h1>
@@ -173,6 +174,13 @@ function Overlay({ s }) {
           </div>
         )}
 
+        {s.quote && (
+          <blockquote className="quote in" style={st()}>
+            <p>{s.quote.text}</p>
+            <cite>{s.quote.cite}</cite>
+          </blockquote>
+        )}
+
         {s.stats && <div className="stats">{s.stats.map((x) => <Stat key={x.value} s={x} />)}</div>}
 
         {s.gtm && (
@@ -187,13 +195,6 @@ function Overlay({ s }) {
           </div>
         )}
 
-        {s.quote && (
-          <blockquote className="quote in" style={st()}>
-            <p>{s.quote.text}</p>
-            <cite>{s.quote.cite}</cite>
-          </blockquote>
-        )}
-
         {s.callout && <p className="callout in" style={st()}>{s.callout}</p>}
         {s.note && <p className="note in" style={st()}>{s.note}</p>}
       </div>
@@ -206,12 +207,19 @@ export default function App() {
   const [timerOn, setTimerOn] = useState(false)
   const [timerKey, setTimerKey] = useState(0)
   const reduced = useReducedMotion()
-  const sec = sections[slides[index].section]
 
   const go = useCallback((d) => setIndex((i) => Math.max(0, Math.min(slides.length - 1, i + d))), [])
 
+  // The outgoing slide's text stays for a quick exit while the camera starts to move.
+  const [leaving, setLeaving] = useState(null)
+  const shown = useRef(index)
   useEffect(() => {
     window.history.replaceState(null, '', `#${index + 1}`)
+    if (shown.current === index) return
+    setLeaving(shown.current)
+    shown.current = index
+    const id = setTimeout(() => setLeaving(null), 260)
+    return () => clearTimeout(id)
   }, [index])
 
   useEffect(() => {
@@ -243,7 +251,7 @@ export default function App() {
       >
         <Suspense fallback={null}>
           <World slides={slides} reduced={reduced} />
-          <CameraRig index={index} reduced={reduced} />
+          <CameraRig index={index} count={slides.length} reduced={reduced} />
           <EffectComposer disableNormalPass>
             <Bloom luminanceThreshold={0.55} luminanceSmoothing={0.2} intensity={0.9} mipmapBlur />
             <Vignette offset={0.25} darkness={0.75} />
@@ -251,13 +259,11 @@ export default function App() {
         </Suspense>
       </Canvas>
 
+      {leaving !== null && leaving !== index && <Overlay key={`out-${leaving}`} s={slides[leaving]} leaving />}
       <Overlay key={index} s={slides[index]} />
 
       <div className="chrome">
         <div className="brand"><span className="brand-mark" />ProxyLens</div>
-        <div className="section-label">
-          {sec.label}{sec.minutes ? ` · ${sec.minutes} min` : ''}
-        </div>
         <div className="nav">
           <Timer key={timerKey} on={timerOn} />
           <button className="nav-btn" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous slide">←</button>
