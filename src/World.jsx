@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Stars } from '@react-three/drei'
+import { Html, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import gsap from 'gsap'
 
@@ -8,6 +8,7 @@ const BLUE = '#3b82f6'
 const CYAN = '#38bdf8'
 const RED = '#ef4444'
 const GREY = '#64748b'
+const AMBER = '#f59e0b'
 
 // Each slide's scene sits on a winding path through space.
 export function scenePosition(i) {
@@ -117,7 +118,7 @@ function Thread({ count, reduced }) {
   return (
     <group>
       <mesh geometry={geo}>
-        <meshBasicMaterial color={CYAN} transparent opacity={0.35} toneMapped={false} />
+        <meshBasicMaterial color={CYAN} transparent opacity={0.18} toneMapped={false} />
       </mesh>
       <instancedMesh ref={sparks} args={[null, null, N]}>
         <sphereGeometry args={[0.09, 8, 8]} />
@@ -528,6 +529,233 @@ function Lenses({ reduced }) {
   )
 }
 
+// Eases a 0→1 value toward 1 while the slide is on screen, and back to 0 when it leaves.
+function useReveal(active, speed = 1.4) {
+  const v = useRef(0)
+  useFrame((_, dt) => {
+    v.current += ((active ? 1 : 0) - v.current) * Math.min(1, dt * speed * 2)
+  })
+  return v
+}
+
+// A straight glowing edge that grows from a to b as `reveal` rises.
+const UP = new THREE.Vector3(0, 1, 0)
+function Edge({ a, b, color, reveal, delay = 0, width = 0.035, pulse = false, reduced }) {
+  const m = useRef()
+  const dot = useRef()
+  const geo = useMemo(() => {
+    const A = new THREE.Vector3(...a)
+    const B = new THREE.Vector3(...b)
+    const dir = B.clone().sub(A)
+    return { A, dir, len: dir.length(), q: new THREE.Quaternion().setFromUnitVectors(UP, dir.clone().normalize()) }
+  }, [a, b])
+  useFrame((st) => {
+    const f = THREE.MathUtils.clamp(reveal.current * 1.8 - delay, 0, 1)
+    if (m.current) {
+      m.current.scale.set(1, Math.max(0.0001, f), 1)
+      m.current.position.copy(geo.A).addScaledVector(geo.dir, f / 2)
+      m.current.visible = f > 0.001
+    }
+    if (dot.current) {
+      const t = reduced ? 0.5 : (st.clock.elapsedTime * 0.45 + delay) % 1
+      dot.current.position.copy(geo.A).addScaledVector(geo.dir, t)
+      dot.current.visible = f > 0.99
+    }
+  })
+  return (
+    <>
+      <mesh ref={m} quaternion={geo.q}>
+        <cylinderGeometry args={[width, width, geo.len, 8]} />
+        <meshBasicMaterial color={color} toneMapped={false} transparent opacity={0.9} />
+      </mesh>
+      {pulse && (
+        <mesh ref={dot}>
+          <sphereGeometry args={[0.09, 10, 10]} />
+          <meshBasicMaterial color="#fecaca" toneMapped={false} />
+        </mesh>
+      )}
+    </>
+  )
+}
+
+// DOM label pinned to a 3D point. Fades in only while its slide is on screen.
+function Label({ p, active, delay = 0, children, className = '' }) {
+  return (
+    <Html position={p} center zIndexRange={[4, 0]} style={{ pointerEvents: 'none' }}>
+      <div className={`label3d ${className} ${active ? 'on' : ''}`} style={{ transitionDelay: active ? `${delay}ms` : '0ms' }}>
+        {children}
+      </div>
+    </Html>
+  )
+}
+
+// Super Micro: who is connected to whom, from public filings and reports.
+const SMCI_NODES = {
+  liang: { p: [0, 0, 0], name: 'Charles Liang', sub: 'Founder, Chairman & CEO', tone: 'core' },
+  liu: { p: [-1.7, 2.9, 0], name: 'Sara Liu', sub: 'Co-founder, his wife' },
+  liaw: { p: [2.0, 3.3, 0], name: 'Wally Liaw', sub: 'Co-founder' },
+  sibling: { p: [4.3, -0.6, 0], name: 'Liaw’s sibling', sub: 'SMCI senior VP' },
+  ablecom: { p: [-2.9, -2.9, 0], name: 'Ablecom', sub: 'Run by Liang’s brother · $322m', tone: 'red' },
+  compuware: { p: [1.7, -3.4, 0], name: 'Compuware', sub: 'CEO: brother Bill Liang · $328m', tone: 'red' },
+  cfo: { p: [-4.7, 0.1, 0], name: 'Former CFO', sub: 'Left 2017, later a consultant', tone: 'amber' },
+  ey: { p: [-4.4, 3.5, 0], name: 'EY (auditor)', sub: 'Concerns Jul 2024, quit Oct 2024', tone: 'amber' },
+  sec: { p: [4.6, 2.6, 0], name: 'SEC', sub: '2020: $17.5m settlement', tone: 'amber' },
+}
+const SMCI_EDGES = [
+  ['liang', 'liu', GREY],
+  ['liang', 'ablecom', RED, true],
+  ['liu', 'ablecom', RED, true],
+  ['liang', 'compuware', RED, true],
+  ['liaw', 'sibling', GREY],
+  ['sibling', 'ablecom', RED, true, '11.7%'],
+  ['sibling', 'compuware', RED, true, '8.7%'],
+  ['liang', 'cfo', GREY],
+  ['cfo', 'ey', AMBER, false, 'EY not told'],
+  ['ey', 'liang', AMBER],
+  ['sec', 'liang', AMBER, false, 'Execs rehired in ~3 months'],
+]
+function SmciMap({ active, reduced }) {
+  const reveal = useReveal(active)
+  const nodeColor = { core: BLUE, red: RED, amber: AMBER }
+  return (
+    <group>
+      {SMCI_EDGES.map(([a, b, c, pulse, tag], i) => {
+        const A = SMCI_NODES[a].p
+        const B = SMCI_NODES[b].p
+        return (
+          <group key={a + b}>
+            <Edge a={A} b={B} color={c} reveal={reveal} delay={0.15 + i * 0.07} pulse={pulse} reduced={reduced} />
+            {tag && (
+              <Label p={[(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 0.2]} active={active} delay={900 + i * 60} className={`edge-tag tone-${c === RED ? 'red' : 'amber'}`}>
+                {tag}
+              </Label>
+            )}
+          </group>
+        )
+      })}
+      {Object.entries(SMCI_NODES).map(([k, n], i) => (
+        <group key={k} position={n.p}>
+          <mesh>
+            <sphereGeometry args={[n.tone === 'core' ? 0.42 : 0.24, 24, 24]} />
+            <meshStandardMaterial color={nodeColor[n.tone] || '#94a3b8'} emissive={nodeColor[n.tone] || '#64748b'} emissiveIntensity={n.tone ? 1.8 : 0.6} />
+          </mesh>
+          <Label p={[0, n.tone === 'core' ? -0.85 : -0.62, 0]} active={active} delay={300 + i * 70} className={n.tone === 'core' ? 'core' : ''}>
+            <b>{n.name}</b>
+            <span>{n.sub}</span>
+          </Label>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+// Super Micro's share price, Jan 2024 to Nov 2026 (split-adjusted, approximate).
+const SMCI_PRICES = [
+  { m: 0, v: 29, tag: '$29' },
+  { m: 2, v: 114, tag: '$114 peak' },
+  { m: 6.7, v: 71 },
+  { m: 8.1, v: 39 },
+  { m: 10.1, v: 25, tag: '$25 trough', red: true },
+  { m: 13, v: 56, tag: '$56' },
+  { m: 16.5, v: 24, tag: '$24 today' },
+]
+const SMCI_EVENTS = [7.9, 8.0, 9.2] // Hindenburg, delayed 10-K, EY resigns
+function SmciPath({ active, reduced }) {
+  const reveal = useReveal(active, 0.9)
+  const pt = (m, v) => new THREE.Vector3(-5 + (m * 10) / 16.5, -3.4 + (v / 114) * 6.8, 0)
+  const { geo, events } = useMemo(() => {
+    const path = new THREE.CurvePath()
+    for (let i = 1; i < SMCI_PRICES.length; i++) {
+      path.add(new THREE.LineCurve3(pt(SMCI_PRICES[i - 1].m, SMCI_PRICES[i - 1].v), pt(SMCI_PRICES[i].m, SMCI_PRICES[i].v)))
+    }
+    const at = (m) => {
+      const j = SMCI_PRICES.findIndex((x) => x.m >= m)
+      const a = SMCI_PRICES[j - 1]
+      const b = SMCI_PRICES[j]
+      return pt(m, a.v + ((m - a.m) / (b.m - a.m)) * (b.v - a.v))
+    }
+    return { geo: new THREE.TubeGeometry(path, 400, 0.07, 8, false), events: SMCI_EVENTS.map(at) }
+  }, [])
+  const line = useRef()
+  useFrame(() => {
+    if (line.current) line.current.geometry.setDrawRange(0, Math.floor(geo.index.count * Math.min(1, reveal.current * 1.15)))
+  })
+  return (
+    <group>
+      <mesh position={[0, -3.4, -0.2]}>
+        <planeGeometry args={[10.6, 0.02]} />
+        <meshBasicMaterial color="#334155" />
+      </mesh>
+      <mesh ref={line} geometry={geo}>
+        <meshBasicMaterial color={CYAN} toneMapped={false} />
+      </mesh>
+      {SMCI_PRICES.filter((x) => x.tag).map((x, i) => {
+        const p = pt(x.m, x.v)
+        return (
+          <group key={x.m}>
+            <mesh position={p}>
+              <sphereGeometry args={[0.14, 16, 16]} />
+              <meshBasicMaterial color={x.red ? RED : '#e0f2fe'} toneMapped={false} />
+            </mesh>
+            <Label p={[p.x, p.y + 0.55, 0]} active={active} delay={400 + i * 220} className={`price ${x.red ? 'tone-red' : ''}`}>
+              {x.tag}
+            </Label>
+          </group>
+        )
+      })}
+      {events.map((p, i) => (
+        <mesh key={i} position={p}>
+          <sphereGeometry args={[0.2, 16, 16]} />
+          <meshBasicMaterial color={RED} toneMapped={false} transparent opacity={0.85} />
+        </mesh>
+      ))}
+      {[['Jan 2024', 0], ['Jan 2025', 12], ['Nov 2026', 16.5]].map(([t, m]) => (
+        <Label key={t} p={[pt(m, 0).x, -3.85, 0]} active={active} delay={300} className="axis">
+          {t}
+        </Label>
+      ))}
+    </group>
+  )
+}
+
+// Go-to-market: readers fall through a funnel of rings toward paying customers.
+function Funnel({ reduced }) {
+  const sparks = useRef()
+  const N = 60
+  const dummy = useMemo(() => new THREE.Object3D(), [])
+  const seeds = useMemo(() => {
+    const r = rng(5)
+    return Array.from({ length: N }, () => ({ a: r() * 6.28, o: r() }))
+  }, [])
+  useFrame((st) => {
+    if (!sparks.current) return
+    const t = reduced ? 0 : st.clock.elapsedTime
+    seeds.forEach((d, i) => {
+      const f = (d.o + t * 0.12) % 1
+      const rad = 3.4 * (1 - f) + 0.5
+      dummy.position.set(Math.cos(d.a + t * 0.5) * rad, 3.2 - f * 6.4, Math.sin(d.a + t * 0.5) * rad)
+      dummy.scale.setScalar(1)
+      dummy.updateMatrix()
+      sparks.current.setMatrixAt(i, dummy.matrix)
+    })
+    sparks.current.instanceMatrix.needsUpdate = true
+  })
+  return (
+    <group rotation={[0.35, 0, 0]}>
+      {[3.6, 2.7, 1.8, 0.9].map((r, i) => (
+        <mesh key={i} position={[0, 3 - i * 2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[r, 0.06, 12, 96]} />
+          <meshStandardMaterial color={i === 3 ? BLUE : CYAN} emissive={i === 3 ? BLUE : CYAN} emissiveIntensity={i === 3 ? 2.4 : 1.2} />
+        </mesh>
+      ))}
+      <instancedMesh ref={sparks} args={[null, null, N]}>
+        <sphereGeometry args={[0.07, 8, 8]} />
+        <meshBasicMaterial color="#bae6fd" toneMapped={false} />
+      </instancedMesh>
+    </group>
+  )
+}
+
 const SCENES = {
   lenses: (p) => <Lenses {...p} />,
   cover: (p) => <Lens scale={1.4} {...p} />,
@@ -537,6 +765,10 @@ const SCENES = {
   lens: (p) => <LensOverPages {...p} />,
   steps: (p) => <Steps {...p} />,
   agent: (p) => <Orbit {...p} />,
+  orbitBackup: (p) => <Orbit {...p} />,
+  smciMap: (p) => <SmciMap {...p} />,
+  smciPath: (p) => <SmciPath {...p} />,
+  gtm: (p) => <Funnel {...p} />,
   network: (p) => (
     <group scale={0.72}>
       <Network {...p} />
@@ -579,7 +811,7 @@ const SCENES = {
   finale: (p) => <Lens scale={1.5} {...p} />,
 }
 
-export function World({ slides, reduced }) {
+export function World({ slides, index, reduced }) {
   return (
     <>
       <color attach="background" args={['#070c17']} />
@@ -594,7 +826,7 @@ export function World({ slides, reduced }) {
           <group key={i} position={p}>
             <pointLight position={[4, 6, 8]} intensity={40} distance={30} color="#93c5fd" />
             {s.layout !== 'cover' && <Halo reduced={reduced} />}
-            {Scene && <Scene reduced={reduced} />}
+            {Scene && <Scene reduced={reduced} active={i === index} />}
           </group>
         )
       })}

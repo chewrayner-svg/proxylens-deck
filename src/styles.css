@@ -196,3 +196,69 @@ body {
 }
 
 @keyframes fade-out { to { opacity: 0; } }
+
+/* ── SMCI map legend ── */
+.legend { display: flex; gap: 1.6rem; margin-top: 1.6rem; font-size: 0.9rem; color: #cbd5e1; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.55rem; }
+.legend-item i { width: 26px; height: 3px; border-radius: 2px; background: var(--red); }
+.legend-item.tone-amber i { background: var(--amber); }
+
+/* ── Timeline ── */
+.timeline { list-style: none; margin-top: 1.6rem; display: grid; gap: 0.55rem; border-left: 2px solid var(--line); padding-left: 1.1rem; }
+.timeline li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.8rem; font-size: 1.02rem; line-height: 1.4; position: relative; }
+.timeline li::before { content: ''; position: absolute; left: calc(-1.1rem - 6px); top: 0.5em; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+.timeline li.tone-red::before { background: var(--red); }
+.tl-when { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tl-what { color: #e2e8f0; }
+.timeline li.tone-red .tl-what { color: #fecaca; }
+
+/* ── Flow: boxed steps joined by arrows ── */
+.flow { display: flex; align-items: stretch; margin-top: 1.8rem; }
+.flow-item { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.flow-box {
+  flex: 1; height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 0.95rem 0.95rem 1.05rem; backdrop-filter: blur(6px);
+}
+.flow-item:last-child .flow-box { border-color: var(--blue); background: rgba(29, 78, 216, 0.22); }
+.flow-box .step-n { font-size: 1.3rem; }
+.flow-box .step-body { font-size: 0.86rem; }
+.flow-arrow { flex: none; padding: 0 0.45rem; color: var(--cyan); font-size: 1.3rem; font-weight: 700; }
+.cards-label { display: block; margin-top: 1.8rem; }
+
+/* ── Pull quote ── */
+.pull { margin-top: 1.8rem; padding-left: 1.1rem; border-left: 3px solid var(--cyan); max-width: 52ch; }
+.pull blockquote { font-size: clamp(1.05rem, 1.4vw, 1.35rem); line-height: 1.45; font-weight: 600; color: #e2e8f0; text-wrap: pretty; }
+.pull figcaption { margin-top: 0.6rem; font-size: 0.88rem; color: var(--muted); }
+
+/* ── Wide layout (team) ── */
+.overlay.wide { background: rgba(7, 12, 23, 0.78); }
+.overlay.wide .panel { max-width: min(1240px, 89vw); }
+.team-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 2rem; align-items: stretch; }
+.team-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.4rem 1.2rem 1.3rem;
+  backdrop-filter: blur(6px);
+}
+.team-photo { height: 30vh; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
+.team-name { margin-top: 1rem; font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+.team-lines { margin-top: 0.4rem; display: grid; gap: 0.15rem; color: var(--muted); font-size: 0.98rem; line-height: 1.35; }
+.team-logos { margin-top: auto; padding-top: 1.2rem; display: flex; gap: 0.8rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+.team-logos img { height: 40px; width: auto; border-radius: 6px; }
+
+/* ── Labels pinned to 3D points ── */
+.label3d {
+  opacity: 0; transform: translateY(4px); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+  white-space: nowrap; text-align: center; font-family: Inter, system-ui, sans-serif; color: #e2e8f0; font-size: 12px; line-height: 1.3;
+  text-shadow: 0 1px 6px rgba(7, 12, 23, 0.95);
+}
+.label3d.on { opacity: 1; transform: none; }
+.label3d b { display: block; font-size: 13.5px; font-weight: 700; }
+.label3d span { display: block; color: var(--muted); font-size: 11.5px; }
+.label3d.core b { font-size: 16px; color: #bfdbfe; }
+.label3d.edge-tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: rgba(7, 12, 23, 0.85); }
+.label3d.edge-tag.tone-red { color: #fca5a5; }
+.label3d.edge-tag.tone-amber { color: #fcd34d; }
+.label3d.price { font-size: 14px; font-weight: 800; }
+.label3d.price.tone-red { color: #fca5a5; }
+.label3d.axis { color: var(--faint); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .label3d { transform: none; } }

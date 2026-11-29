@@ -1,8 +1,14 @@
 // All slide copy lives here. Each slide pairs a text overlay with a 3D scene (see World.jsx).
 // Every slide should make sense on its own: a headline that states the point,
 // one line of context, and only the numbers that prove it.
-// Story: governance failures hide in filings → only big funds can read them →
-// ProxyLens reads them for you, starting with the hidden connections → business → team → ask.
+// Story: SMCI's risks were connected and public → WeWork too → only big funds can read filings →
+// ProxyLens for small asset managers → features → competition → what's next → business → team → ask.
+
+import fidelity from './assets/logos/fidelity.png'
+import jpmorgan from './assets/logos/jpmorgan.png'
+import oaf from './assets/logos/oaf.png'
+import gic from './assets/logos/gic.png'
+import ubs from './assets/logos/ubs.png'
 
 export const slides = [
   // ───────── HOOK ─────────
@@ -13,14 +19,31 @@ export const slides = [
     lede: 'See the governance risks hidden in a company’s filings, before you invest or vote.',
   },
   {
-    scene: 'svb',
-    kicker: 'Silicon Valley Bank · 2023',
-    title: 'A $209bn bank went eight months without a chief risk officer.',
-    lede: 'Its risk chief left in April 2022 and wasn’t replaced until January 2023. Two months later, the bank failed.',
-    stats: [
-      { value: '8 months', label: 'with no chief risk officer', tone: 'red' },
-      { value: '48 hours', label: 'from first warning to collapse', tone: 'red' },
+    scene: 'smciMap',
+    kicker: 'Super Micro Computer · the connections',
+    title: 'Every risk at Super Micro was connected, and on the public record.',
+    lede: 'The CEO’s family ran two of its biggest suppliers. A former CFO came back as a consultant without the auditor being told.',
+    legend: [
+      { tone: 'red', label: 'Related-party link' },
+      { tone: 'amber', label: 'Auditor or regulator' },
     ],
+    stats: [
+      { value: '$650m', label: 'of FY2025 purchases from two family-run suppliers', tone: 'red' },
+    ],
+  },
+  {
+    scene: 'smciPath',
+    kicker: 'Super Micro Computer · what happened next',
+    title: 'The map was visible in 2023. The blow-up came in 2024.',
+    timeline: [
+      { when: 'Mar 2024', what: 'Shares peak, up 290% in three months' },
+      { when: '27 Aug', what: 'Hindenburg short report', tone: 'red' },
+      { when: '28 Aug', what: 'Annual report delayed, −25% in a day', tone: 'red' },
+      { when: 'Oct', what: 'Auditor EY resigns', tone: 'red' },
+      { when: 'Nov', what: 'Trough: −78% from the peak', tone: 'red' },
+      { when: 'Feb 2025', what: 'Late filings made' },
+    ],
+    note: 'No new fraud has been proven. This was a collapse in governance and in trust in the auditor.',
   },
   {
     scene: 'wework',
@@ -51,13 +74,13 @@ export const slides = [
   {
     scene: 'lens',
     kicker: 'Meet ProxyLens',
-    title: 'The governance analyst you can’t afford to hire.',
-    lede: 'Type a company. ProxyLens reads its filings, maps who is connected to whom, flags the risks and tells you how to vote. Every claim links to the quote it came from.',
+    title: 'The governance analyst small asset managers can’t afford to hire.',
+    lede: 'Type a company. ProxyLens reads its filings, maps who is connected to whom and flags the risks. Every claim links to the quote it came from.',
     chips: ['Tesla', 'Apple', 'MINISO', 'Gymshark (private)'],
   },
   {
     scene: 'network',
-    kicker: 'Key feature · The connection map',
+    kicker: 'Feature 1 · The connection map',
     title: 'See the hidden connections between boards.',
     lede: 'Every director is a dot, linked to every board they sit on. When the same people sit on both sides of a deal, the link lights up red.',
     quote: {
@@ -70,24 +93,14 @@ export const slides = [
     ],
   },
   {
-    scene: 'agent',
-    kicker: 'Feature 2 · Red flags',
-    title: 'Read three lines, not 96 pages.',
-    lede: 'Each risk is ranked high, medium or low, with the page and quote it came from. An agent then chases each flag through the company’s other filings.',
-    stats: [
-      { value: '23s', label: 'to research Tesla’s flags', tone: 'blue' },
-      { value: '4', label: 'verified findings', tone: 'blue' },
-    ],
-  },
-  {
     scene: 'steps',
-    kicker: 'Feature 3 · The report',
-    title: 'One page: the grade, the biggest risk, and how to vote.',
-    steps: [
-      { n: '01', title: 'Fetch', body: 'The latest filing, from SEC or Companies House' },
-      { n: '02', title: 'Analyse', body: 'Against a published voting policy' },
+    kicker: 'Feature 2 · The report',
+    title: 'One page: the grade, the biggest risks and the evidence.',
+    flow: [
+      { n: '01', title: 'Fetch', body: 'The latest filing from SEC or Companies House' },
+      { n: '02', title: 'Analyse', body: 'Against a published governance policy' },
       { n: '03', title: 'Verify', body: 'Every quote checked word for word' },
-      { n: '04', title: 'Grade', body: 'A to E, with For or Against on each vote' },
+      { n: '04', title: 'Grade', body: 'A to E, a quote behind every finding' },
     ],
     stats: [
       { value: '157s', label: 'to grade Tesla’s 96-page proxy', tone: 'blue' },
@@ -96,7 +109,7 @@ export const slides = [
   },
   {
     scene: 'lenses',
-    kicker: 'Feature 4 · The lens',
+    kicker: 'Feature 3 · The lens',
     title: 'Every investor sees through their own lens.',
     lede: 'We talked to investors. Each weighs founder control, pay and board independence differently, so the grade follows their rules.',
     tiers: [
@@ -104,7 +117,37 @@ export const slides = [
       { name: 'Strict', price: 'D', body: 'Tougher on pay and independence', highlight: true },
       { name: 'Your own', price: '?', body: 'Switch any rule on or off' },
     ],
-    stats: [{ value: '2 → 3', label: 'Tesla votes to oppose under the Strict lens', tone: 'red' }],
+    pull: {
+      text: '“All investors should be able to pick from a range of voting policies to reflect their preferences.”',
+      cite: 'Larry Fink, Chairman and CEO of BlackRock, 2022',
+    },
+  },
+  {
+    scene: 'grid',
+    kicker: 'Competition',
+    title: 'The only option built for small investors.',
+    table: {
+      cols: ['Verified quotes', 'Custom policy', 'Private companies', 'Affordable'],
+      rows: [
+        ['ISS', '—', '✓', '—', '—'],
+        ['Glass Lewis', '—', '✓', '—', '—'],
+        ['AI chatbots', '—', 'Partial', '—', '✓'],
+        ['ProxyLens', '✓', '✓', '✓', '✓'],
+      ],
+    },
+  },
+  {
+    scene: 'agent',
+    kicker: 'What Super Micro teaches us',
+    title: 'Right about the risk. No signal on timing.',
+    lede: 'Avoiding Super Micro in January 2024 meant missing a 4× rally. Use the grade to size positions, not to short.',
+    cards: [
+      { title: 'Auditor changes', body: 'Form 8-K, Item 4.01' },
+      { title: 'Late filings', body: 'NT 10-K notices' },
+      { title: 'Short reports', body: 'Published allegations' },
+    ],
+    cardsLabel: 'Next: alert when these hit a company that already grades badly',
+    note: 'One worked example so far. A real backtest needs similar companies whose flags never blew up.',
   },
 
   // ───────── BUSINESS ─────────
@@ -131,16 +174,28 @@ export const slides = [
       { value: '$24k', label: 'a year for Pro', tone: 'blue' },
       { value: '$120k+', label: 'a year for one analyst', tone: 'strike' },
     ],
-    gtm: ['Free for students and journalists', 'Small funds', 'Voting platforms'],
+  },
+  {
+    scene: 'gtm',
+    kicker: 'Go-to-market',
+    title: 'Earn trust by publishing, then turn readers into customers.',
+    flow: [
+      { n: '01', title: 'Opinion pieces', body: 'Governance columns in the press and on LinkedIn' },
+      { n: '02', title: 'Company reports', body: 'Free reports on companies in the news' },
+      { n: '03', title: 'Free tier', body: 'Readers try it themselves' },
+      { n: '04', title: 'Pro', body: 'Small funds subscribe' },
+    ],
+    gtm: ['Then: voting platforms that pass votes through to clients'],
   },
   {
     scene: 'team',
+    layout: 'wide',
     kicker: 'The team',
-    title: 'Built by three Oxford students.',
+    title: 'Built by three Oxford students',
     team: [
-      { name: 'Rayner', photo: 'team/rayner.jpg', body: 'Economics & Management, Hertford' },
-      { name: 'Jianguo', photo: 'team/jianguo.jpg', body: 'Chemistry, Oriel' },
-      { name: 'Benwei', photo: 'team/benwei.jpg', body: 'PPE, St Peter’s' },
+      { name: 'Rayner', photo: 'team/rayner.jpg', lines: ['3rd year Economics and Management', 'Hertford College, Oxford'], logos: [{ src: fidelity, alt: 'Fidelity Investments' }, { src: oaf, alt: 'Oxford Alpha Fund' }, { src: jpmorgan, alt: 'J.P. Morgan' }] },
+      { name: 'Jianguo', photo: 'team/jianguo.jpg', lines: ['4th year MChem', 'Oriel College, Oxford'], logos: [{ src: gic, alt: 'GIC' }, { src: oaf, alt: 'Oxford Alpha Fund' }] },
+      { name: 'Benwei', photo: 'team/benwei.jpg', lines: ['PPE', 'St Peter’s College, Oxford'], logos: [{ src: ubs, alt: 'UBS' }, { src: oaf, alt: 'Oxford Alpha Fund' }] },
     ],
   },
   {
@@ -153,24 +208,20 @@ export const slides = [
 
   // ───────── BACKUP (Q&A) ─────────
   {
+    scene: 'orbitBackup',
+    kicker: 'Backup · Red flags',
+    title: 'Read three lines, not 96 pages.',
+    lede: 'Each risk is ranked high, medium or low, with the page and quote it came from. An agent then chases each flag through the company’s other filings.',
+    stats: [
+      { value: '23s', label: 'to research Tesla’s flags', tone: 'blue' },
+      { value: '4', label: 'verified findings', tone: 'blue' },
+    ],
+  },
+  {
     scene: 'moutai',
     kicker: 'Backup · Works on Chinese filings',
     title: 'Moutai pays its parent to use its own name.',
     lede: '1.5% of branded sales goes to the state-owned parent for 106 trademarks. The chairman sits on both sides.',
     stats: [{ value: '7 / 7', label: 'Chinese quotes verified, with translations', tone: 'blue' }],
-  },
-  {
-    scene: 'grid',
-    kicker: 'Backup · Competition',
-    title: 'The only option built for small investors.',
-    table: {
-      cols: ['Verified quotes', 'Custom policy', 'Private cos', 'Affordable'],
-      rows: [
-        ['ISS', '—', '✓', '—', '—'],
-        ['Glass Lewis', '—', '✓', '—', '—'],
-        ['AI chatbots', '—', 'Partial', '—', '✓'],
-        ['ProxyLens', '✓', '✓', '✓', '✓'],
-      ],
-    },
   },
 ]

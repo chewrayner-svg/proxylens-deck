@@ -53,7 +53,7 @@ function Overlay({ s, leaving }) {
   order = 0
   const cover = s.layout === 'cover'
   return (
-    <div className={`overlay ${cover ? 'cover' : ''} ${leaving ? 'leaving' : ''}`} aria-hidden={leaving || undefined}>
+    <div className={`overlay ${cover ? 'cover' : ''} ${s.layout === 'wide' ? 'wide' : ''} ${leaving ? 'leaving' : ''}`} aria-hidden={leaving || undefined}>
       <div className="panel">
         {s.kicker && <div className="kicker in" style={st()}>{s.kicker}</div>}
         <h1 className={`title in ${cover ? 'title-xl' : ''}`} style={st()}>{s.title}</h1>
@@ -70,12 +70,47 @@ function Overlay({ s, leaving }) {
           </div>
         )}
 
+        {s.legend && (
+          <div className="legend in" style={st()}>
+            {s.legend.map((l) => (
+              <span key={l.label} className={`legend-item tone-${l.tone}`}><i />{l.label}</span>
+            ))}
+          </div>
+        )}
+
+        {s.timeline && (
+          <ol className="timeline">
+            {s.timeline.map((t) => (
+              <li key={t.when + t.what} className={`in ${t.tone ? 'tone-' + t.tone : ''}`} style={st()}>
+                <span className="tl-when">{t.when}</span>
+                <span className="tl-what">{t.what}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {s.cardsLabel && <div className="features-label cards-label in" style={st()}>{s.cardsLabel}</div>}
         {s.cards && (
           <div className="cards">
             {s.cards.map((c) => (
               <div key={c.title} className="card in" style={st()}>
                 <div className="card-title">{c.title}</div>
                 <div className="card-body">{c.body}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {s.flow && (
+          <div className="flow">
+            {s.flow.map((x, i) => (
+              <div key={x.n} className="flow-item">
+                {i > 0 && <span className="flow-arrow in" style={st()} aria-hidden>→</span>}
+                <div className="flow-box in" style={st()}>
+                  <div className="step-n">{x.n}</div>
+                  <div className="step-title">{x.title}</div>
+                  <div className="step-body">{x.body}</div>
+                </div>
               </div>
             ))}
           </div>
@@ -112,6 +147,13 @@ function Overlay({ s, leaving }) {
           </div>
         )}
 
+        {s.pull && (
+          <figure className="pull in" style={st()}>
+            <blockquote>{s.pull.text}</blockquote>
+            <figcaption>{s.pull.cite}</figcaption>
+          </figure>
+        )}
+
         {s.market && (
           <div className="market">
             {s.market.map((m) => (
@@ -145,15 +187,14 @@ function Overlay({ s, leaving }) {
         )}
 
         {s.team && (
-          <div className="team">
+          <div className="team-cards">
             {s.team.map((m) => (
-              <div key={m.name} className="member in" style={st()}>
-                {m.photo
-                  ? <img className="photo" src={m.photo} alt={m.name} />
-                  : <div className="avatar">{m.name[0]}</div>}
-                <div>
-                  <div className="member-name">{m.name}</div>
-                  <div className="member-body">{m.body}</div>
+              <div key={m.name} className="team-card in" style={st()}>
+                <img className="team-photo" src={m.photo} alt={m.name} />
+                <div className="team-name">{m.name}</div>
+                <div className="team-lines">{m.lines.map((l) => <span key={l}>{l}</span>)}</div>
+                <div className="team-logos">
+                  {m.logos.map((l) => <img key={l.alt} src={l.src} alt={l.alt} title={l.alt} />)}
                 </div>
               </div>
             ))}
@@ -250,7 +291,7 @@ export default function App() {
         camera={{ fov: 45, near: 0.1, far: 400, position: [0, 0, 20] }}
       >
         <Suspense fallback={null}>
-          <World slides={slides} reduced={reduced} />
+          <World slides={slides} index={index} reduced={reduced} />
           <CameraRig index={index} count={slides.length} reduced={reduced} />
           <EffectComposer disableNormalPass>
             <Bloom luminanceThreshold={0.55} luminanceSmoothing={0.2} intensity={0.9} mipmapBlur />
