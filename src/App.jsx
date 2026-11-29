@@ -243,6 +243,7 @@ function Overlay({ s, leaving }) {
           </div>
         )}
 
+        {s.small && <p className="note note-small in" style={st()}>{s.small}</p>}
         {s.callout && <p className={`callout in ${s.calloutTone ? 'callout-' + s.calloutTone : ''}`} style={st()}>{s.callout}</p>}
         {s.note && <p className={`note in ${s.noteSmall ? 'note-small' : ''}`} style={st()}>{s.note}</p>}
       </div>

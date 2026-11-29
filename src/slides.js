@@ -38,17 +38,12 @@ export const slides = [
     note: 'No new fraud has been proven.',
     noteSmall: true,
   },
-  {
-    scene: 'wework',
-    title: 'Not a one-off: WeWork, 2019.',
-    stats: [{ value: '$47bn → $15bn', label: 'Red flags in the IPO filing. Investors who read it walked away.', tone: 'red' }],
-  },
-
   // ───────── PROBLEM ─────────
   {
-    scene: 'problemContrast',
-    title: 'The risk is public. Reading it is expensive.',
+    scene: 'problemSplit',
+    title: 'The risk is public. Reading it isn’t.',
     stats: [{ value: '48%', label: 'of asset managers have no one on stewardship', tone: 'red' }],
+    small: 'So they skim it, or skip it.',
     callout: 'ProxyLens connects the dots.',
     calloutTone: 'cyan',
   },

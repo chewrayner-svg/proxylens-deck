@@ -1036,7 +1036,148 @@ function ProblemContrast({ active, reduced }) {
   )
 }
 
+function tickerTexture(text) {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 56
+  const g = c.getContext('2d')
+  g.fillStyle = '#0b1324'
+  g.fillRect(0, 0, 128, 56)
+  g.strokeStyle = '#38bdf8'
+  g.lineWidth = 3
+  g.strokeRect(2, 2, 124, 52)
+  g.fillStyle = '#e0f2fe'
+  g.font = 'bold 26px Inter, system-ui, sans-serif'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText(text, 64, 30)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+const TICKERS = ['AAPL', 'TSLA', 'SMCI', 'NVDA', 'MSFT', 'AMZN', 'META', 'TSCO', 'HSBA', 'BP', 'ULVR', 'GOOG', 'JPM', 'SHEL']
+
+function Figure({ color = '#93c5fd', glow = 1.4, scale = 1 }) {
+  return (
+    <group scale={scale}>
+      <mesh position={[0, 0.55, 0]}>
+        <capsuleGeometry args={[0.32, 0.7, 6, 16]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} />
+      </mesh>
+      <mesh position={[0, 1.45, 0]}>
+        <sphereGeometry args={[0.27, 20, 20]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} />
+      </mesh>
+    </group>
+  )
+}
+
+// Slide 4: big funds have a team; a small fund has one overloaded analyst.
+const AX = 1.7
+const RING_C = [AX, -1.3, 0.4]
+const RING_R = 1.75
+const tilePos = (i, n) => {
+  const a = (i / n) * Math.PI * 2 + 0.2
+  return [RING_C[0] + Math.cos(a) * RING_R, RING_C[1] + Math.sin(a) * RING_R * 0.9, RING_C[2]]
+}
+function ProblemSplit({ active, reduced }) {
+  const t = useSince(active)
+  const ring = useRef()
+  const crowd = useRef()
+  const dashed = useRef([])
+  const solid = useRef([])
+  const tex = useMemo(() => docTexture(), [])
+  const tickers = useMemo(() => TICKERS.map(tickerTexture), [])
+  const dummy = useMemo(() => new THREE.Object3D(), [])
+  const N = 24
+  useEffect(() => {
+    for (let i = 0; i < N; i++) {
+      dummy.position.set(-4.3 + (i % 6) * 0.42, -3.45, 0.9 + Math.floor(i / 6) * 0.42)
+      dummy.updateMatrix()
+      crowd.current.setMatrixAt(i, dummy.matrix)
+    }
+    crowd.current.instanceMatrix.needsUpdate = true
+  }, [dummy])
+  useFrame((st) => {
+    if (ring.current && !reduced) ring.current.position.y = Math.sin(st.clock.elapsedTime * 0.8) * 0.06
+    const k = reduced ? 1 : ease((t.current - 0.8) / 0.5)
+    dashed.current.forEach((l) => l && l.material && (l.material.opacity = 0.4 * (1 - k)))
+    solid.current.forEach((l) => l && l.material && (l.material.opacity = 0.85 * k))
+  })
+  const n = tickers.length
+  const links = [[1, 4], [4, 8], [8, 11], [11, 1]].map(([i, j]) => [tilePos(i, n), tilePos(j, n)])
+  return (
+    <group position={[-0.6, 0.5, 0]} scale={0.8}>
+      {/* Left: big funds */}
+      <mesh position={[-3.2, -3.5 + 3.2, -0.6]}>
+        <boxGeometry args={[1.3, 6.4, 1.3]} />
+        <meshStandardMaterial color={BLUE} emissive={BLUE} emissiveIntensity={1.0} />
+      </mesh>
+      <instancedMesh ref={crowd} args={[null, null, N]}>
+        <capsuleGeometry args={[0.1, 0.2, 4, 8]} />
+        <meshStandardMaterial color="#bfdbfe" emissive="#93c5fd" emissiveIntensity={0.9} />
+      </instancedMesh>
+      <Label p={[-3.2, 3.7, 0]} active={active} delay={250} className="half">Big funds</Label>
+      <Label p={[-3.2, -4.3, 0]} active={active} delay={400} className="tiny">Specialist teams + ISS</Label>
+
+      {/* Right: one analyst at a small fund */}
+      <Label p={[AX + 1.1, 3.7, 0]} active={active} delay={500} className="half">Small funds</Label>
+      <group position={[AX, -3.5, 0]}>
+        <Figure color="#7dd3fc" glow={1.2} scale={1.05} />
+      </group>
+      <group ref={ring}>
+        {tickers.map((tx, i) => (
+          <mesh key={i} position={tilePos(i, n)}>
+            <planeGeometry args={[0.72, 0.32]} />
+            <meshBasicMaterial map={tx} toneMapped={false} transparent opacity={0.92} />
+          </mesh>
+        ))}
+        {links.map(([a, b], i) => (
+          <group key={i}>
+            <Line ref={(r) => (dashed.current[i] = r)} points={[a, b]} color={RED} lineWidth={1.2} dashed dashSize={0.16} gapSize={0.2} transparent opacity={0.4} />
+            <Line ref={(r) => (solid.current[i] = r)} points={[a, b]} color={RED} lineWidth={2} transparent opacity={0} />
+          </group>
+        ))}
+      </group>
+      <group position={[AX + 3.0, -3.5, 0]}>
+        {Array.from({ length: 52 }, (_, i) => (
+          <mesh key={i} position={[i * 0.007, i * 0.1, 0]} rotation={[-Math.PI / 2, 0, i * 0.02]}>
+            <planeGeometry args={[1.2, 1.55]} />
+            <meshStandardMaterial map={tex} side={THREE.DoubleSide} transparent opacity={i > 34 ? 0.35 - (i - 34) * 0.015 : 0.95} emissive={CYAN} emissiveIntensity={0.08} />
+          </mesh>
+        ))}
+      </group>
+      <Label p={[AX + 3.2, 2.35, 0]} active={active} delay={650} className="tiny">
+        <span>Hundreds of pages</span>
+        <span>per company</span>
+      </Label>
+      {/* Clock and question mark, above the analyst */}
+      <group position={[AX - 0.45, 0.95, 0.8]}>
+        <mesh>
+          <torusGeometry args={[0.26, 0.035, 10, 40]} />
+          <meshBasicMaterial color={AMBER} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0.08, 0]}>
+          <boxGeometry args={[0.03, 0.16, 0.02]} />
+          <meshBasicMaterial color={AMBER} toneMapped={false} />
+        </mesh>
+        <mesh position={[0.07, 0, 0]}>
+          <boxGeometry args={[0.13, 0.03, 0.02]} />
+          <meshBasicMaterial color={AMBER} toneMapped={false} />
+        </mesh>
+      </group>
+      <Label p={[AX + 0.45, 0.95, 0.8]} active={active} delay={700} className="qmark">?</Label>
+      <Label p={[AX, -4.55, 0]} active={active} delay={800} className="tiny stack3">
+        <span>Covers dozens of stocks</span>
+        <span>No governance training</span>
+        <span>No time to read it</span>
+      </Label>
+    </group>
+  )
+}
+
 const SCENES = {
+  problemSplit: (p) => <ProblemSplit {...p} />,
   smciDots: (p) => <SmciDots {...p} />,
   smciCrash: (p) => <SmciCrash {...p} />,
   problemContrast: (p) => <ProblemContrast {...p} />,

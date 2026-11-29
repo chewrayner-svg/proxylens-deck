@@ -275,3 +275,6 @@ body {
 .label3d.flag b { font-size: 12.5px; }
 .label3d.web { font-size: 12px; font-weight: 700; color: #fca5a5; padding: 2px 8px; border-radius: 6px; background: rgba(7, 12, 23, 0.85); border: 1px solid rgba(239, 68, 68, 0.4); }
 .label3d.tiny { font-size: 11px; color: var(--muted); }
+.label3d.half { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #93c5fd; }
+.label3d.qmark { font-size: 30px; font-weight: 800; color: #fcd34d; }
+.label3d.stack3 span { display: block; color: #cbd5e1; font-size: 11.5px; line-height: 1.45; }
