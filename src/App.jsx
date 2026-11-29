@@ -56,6 +56,7 @@ function Overlay({ s, leaving }) {
     <div className={`overlay ${cover ? 'cover' : ''} ${s.layout === 'wide' ? 'wide' : ''} ${leaving ? 'leaving' : ''}`} aria-hidden={leaving || undefined}>
       <div className="panel">
         {s.kicker && <div className="kicker in" style={st()}>{s.kicker}</div>}
+        {s.pre && <p className="pre in" style={st()}>{s.pre}</p>}
         <h1 className={`title in ${cover ? 'title-xl' : ''}`} style={st()}>{s.title}</h1>
         {s.lede && <p className="lede in" style={st()}>{s.lede}</p>}
 
