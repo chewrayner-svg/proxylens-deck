@@ -38,6 +38,13 @@ export const slides = [
     note: 'No new fraud has been proven.',
     noteSmall: true,
   },
+  {
+    scene: 'weworkHero',
+    kicker: 'WeWork · 2019',
+    title: 'The red flags were in the IPO prospectus.',
+    stats: [{ value: '$47bn → $15bn', label: 'Investors who read it walked away. The IPO was pulled.', tone: 'red' }],
+  },
+
   // ───────── PROBLEM ─────────
   {
     scene: 'problemSplit',

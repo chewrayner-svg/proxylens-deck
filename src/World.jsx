@@ -1176,7 +1176,44 @@ function ProblemSplit({ active, reduced }) {
   )
 }
 
+// Slide 4: WeWork's prospectus as the hero, with three glowing red highlights.
+function WeworkHero({ reduced }) {
+  const tex = useMemo(() => docTexture(), [])
+  const hot = useMemo(() => docTexture(5), [])
+  const pages = useRef()
+  useFrame((st) => {
+    if (pages.current && !reduced) {
+      const t = st.clock.elapsedTime
+      pages.current.children.forEach((c, i) => (c.position.y = c.userData.y + Math.sin(t * 0.7 + i * 1.7) * 0.12))
+    }
+  })
+  const front = [
+    [-1.9, 1.5, 1.2, 0.18],
+    [1.6, 0.4, 1.8, -0.15],
+    [-0.6, -2.0, 2.4, 0.06],
+  ]
+  return (
+    <group position={[0.4, 0.2, 0]}>
+      {Array.from({ length: 40 }, (_, i) => (
+        <mesh key={i} position={[0.2, -4.2 + i * 0.1, -2.2]} rotation={[-Math.PI / 2 + 0.25, 0, i * 0.004]}>
+          <planeGeometry args={[3.4, 4.4]} />
+          <meshStandardMaterial map={tex} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+      <group ref={pages}>
+        {front.map(([x, y, z, r], i) => (
+          <mesh key={i} position={[x, y, z]} rotation={[0, r, r * 0.25]} userData={{ y }}>
+            <planeGeometry args={[2.7, 3.55]} />
+            <meshStandardMaterial map={hot} emissive={RED} emissiveMap={hot} emissiveIntensity={1.2} side={THREE.DoubleSide} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  )
+}
+
 const SCENES = {
+  weworkHero: (p) => <WeworkHero {...p} />,
   problemSplit: (p) => <ProblemSplit {...p} />,
   smciDots: (p) => <SmciDots {...p} />,
   smciCrash: (p) => <SmciCrash {...p} />,
