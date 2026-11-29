@@ -266,3 +266,12 @@ body {
 /* ── Aside: a second point under a flow ── */
 .aside { margin-top: 1.4rem; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 12px; background: var(--card); max-width: 56ch; }
 .aside p { margin-top: 0.35rem; color: #e2e8f0; font-size: 1rem; line-height: 1.45; }
+
+/* ── Slides 2 to 5 ── */
+.stat-big .stat-value { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
+.note-small { margin-top: 1.4rem; font-size: 0.78rem; color: var(--faint); }
+.callout-cyan { border-left-color: #38bdf8; color: #38bdf8; font-weight: 700; font-size: clamp(1.1rem, 1.5vw, 1.4rem); margin-top: 2.2rem; }
+.label3d .src { display: inline-block; margin-top: 3px; padding: 0 6px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); }
+.label3d.flag b { font-size: 12.5px; }
+.label3d.web { font-size: 12px; font-weight: 700; color: #fca5a5; padding: 2px 8px; border-radius: 6px; background: rgba(7, 12, 23, 0.85); border: 1px solid rgba(239, 68, 68, 0.4); }
+.label3d.tiny { font-size: 11px; color: var(--muted); }

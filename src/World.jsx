@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Html, Stars } from '@react-three/drei'
+import { Html, Line, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import gsap from 'gsap'
 
@@ -756,7 +756,290 @@ function Funnel({ reduced }) {
   )
 }
 
+// Seconds since this slide became active (0 while it is off screen).
+function useSince(active) {
+  const t = useRef(0)
+  useFrame((_, dt) => {
+    t.current = active ? t.current + Math.min(dt, 0.1) : 0
+  })
+  return t
+}
+const ease = (x) => {
+  const c = THREE.MathUtils.clamp(x, 0, 1)
+  return c * c * (3 - 2 * c)
+}
+
+// Slides 2 and 3: four red flags around Super Micro's CEO, all public before Aug 2024.
+const FLAGS = [
+  { p: [-3.4, 2.6, 0], name: 'Annual report', sub: 'Accounting controls not effective', src: '10-K' },
+  { p: [2.7, 2.8, 0], name: 'SEC 2020', sub: '$17.5m settlement for faking revenue', src: 'SEC' },
+  { p: [-3.0, -2.5, 0], name: 'Ablecom', sub: 'Run by CEO’s brother', src: 'PROXY' },
+  { p: [2.6, -2.8, 0], name: 'Compuware', sub: 'Run by CEO’s brother', src: 'PROXY' },
+]
+const FLAG_STEP = 0.4
+
+function Node({ color, size, glow = 1.8 }) {
+  return (
+    <mesh>
+      <sphereGeometry args={[size, 24, 24]} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} />
+    </mesh>
+  )
+}
+
+function SmciDots({ active, reduced }) {
+  const t = useSince(active)
+  const nodes = useRef([])
+  const lines = useRef([])
+  useFrame((st) => {
+    const time = st.clock.elapsedTime
+    FLAGS.forEach((f, i) => {
+      const k = reduced ? 1 : ease((t.current - 0.25 - i * FLAG_STEP) / 0.3)
+      const g = nodes.current[i]
+      if (g) {
+        g.scale.setScalar(Math.max(0.0001, k))
+        const d = reduced ? 0 : 0.12
+        g.position.set(f.p[0] + Math.sin(time * 0.6 + i * 2) * d, f.p[1] + Math.cos(time * 0.5 + i) * d, 0)
+      }
+      if (lines.current[i]) lines.current[i].visible = k > 0.5
+    })
+  })
+  return (
+    <group>
+      <Node color={BLUE} size={0.46} />
+      <Label p={[0, -0.95, 0]} active={active} delay={150} className="core">
+        <b>Charles Liang</b>
+        <span>CEO and Chairman</span>
+      </Label>
+      {FLAGS.map((f, i) => (
+        <Line
+          key={'l' + i}
+          ref={(r) => (lines.current[i] = r)}
+          points={[[0, 0, -0.1], f.p.map((v, j) => (j === 2 ? -0.1 : v * 0.82))]}
+          color={RED}
+          lineWidth={1.2}
+          dashed
+          dashSize={0.18}
+          gapSize={0.22}
+          transparent
+          opacity={0.28}
+        />
+      ))}
+      {FLAGS.map((f, i) => (
+        <group key={f.name} ref={(r) => (nodes.current[i] = r)} position={f.p}>
+          <Node color={RED} size={0.27} />
+          <Label p={[0, -0.72, 0]} active={active} delay={330 + i * FLAG_STEP * 1000} className="flag">
+            <b>{f.name}</b>
+            <span>{f.sub}</span>
+            <i className="src">{f.src}</i>
+          </Label>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+// Super Micro's share price, Jan 2024 to Nov 2026 (split-adjusted, approximate).
+const CRASH_PRICES = [
+  { m: 0, v: 29, tag: '$29' },
+  { m: 2, v: 114, tag: '$114 peak' },
+  { m: 6.7, v: 71 },
+  { m: 8.1, v: 39 },
+  { m: 10.1, v: 25, tag: '$25 trough', red: true },
+  { m: 13, v: 56 },
+  { m: 16.5, v: 24, tag: '$24 today' },
+]
+const CRASH_EVENTS = [7.9, 8.0, 9.2] // short report, delayed 10-K, auditor resigns
+const crashPt = (m, v) => new THREE.Vector3(-5 + (m * 10) / 16.5, -3.4 + (v / 114) * 6.8, 0)
+const WEB_C = new THREE.Vector3(0, 0.6, 0.6)
+const WEB_POS = [[0, 0, 0], ...FLAGS.map((f) => [f.p[0] * 0.36, f.p[1] * 0.36, 0])]
+const WEB_EDGES = []
+for (let a = 0; a < WEB_POS.length; a++) for (let b = a + 1; b < WEB_POS.length; b++) WEB_EDGES.push([a, b])
+
+function SmciCrash({ active, reduced }) {
+  const t = useSince(active)
+  const [phase, setPhase] = useState(0)
+  const web = useRef()
+  const flagNodes = useRef([])
+  const edges = useRef()
+  const line = useRef()
+  const markers = useRef([])
+  const { geo, events, sepIndex } = useMemo(() => {
+    const path = new THREE.CurvePath()
+    for (let i = 1; i < CRASH_PRICES.length; i++) {
+      path.add(new THREE.LineCurve3(crashPt(CRASH_PRICES[i - 1].m, CRASH_PRICES[i - 1].v), crashPt(CRASH_PRICES[i].m, CRASH_PRICES[i].v)))
+    }
+    const at = (m) => {
+      const j = CRASH_PRICES.findIndex((x) => x.m >= m)
+      const a = CRASH_PRICES[j - 1]
+      const b = CRASH_PRICES[j]
+      return crashPt(m, a.v + ((m - a.m) / (b.m - a.m)) * (b.v - a.v))
+    }
+    return { geo: new THREE.TubeGeometry(path, 400, 0.07, 8, false), events: CRASH_EVENTS.map(at) }
+  }, [])
+  const aug = events[0]
+  useFrame(() => {
+    const x = reduced ? 9 : t.current
+    // Beat 1 (0.2 to 0.9s): the four flags fly in and the lines turn solid red.
+    const k1 = ease((x - 0.2) / 0.7)
+    FLAGS.forEach((f, i) => {
+      const g = flagNodes.current[i]
+      if (!g) return
+      const to = WEB_POS[i + 1]
+      const from = [f.p[0] - WEB_C.x, f.p[1] - WEB_C.y, 0]
+      g.position.set(from[0] + (to[0] - from[0]) * k1, from[1] + (to[1] - from[1]) * k1, 0)
+    })
+    if (edges.current) {
+      edges.current.children.forEach((c) => {
+        if (c.material) {
+          c.material.opacity = ease((x - 0.6) / 0.35) * 0.95
+          c.visible = c.material.opacity > 0.01
+        }
+      })
+    }
+    // Beat 2 (1.6 to 2.3s): the web shrinks into a point at Aug 2024 on the chart.
+    const k2 = ease((x - 1.6) / 0.7)
+    if (web.current) {
+      web.current.position.copy(WEB_C).lerp(aug, k2)
+      web.current.scale.setScalar(Math.max(0.0001, 1 - k2))
+      web.current.visible = k2 < 0.999
+    }
+    // The price line draws from 1.9 to 2.9s.
+    const k3 = THREE.MathUtils.clamp((x - 1.9) / 1.0, 0, 1)
+    if (line.current) line.current.geometry.setDrawRange(0, Math.floor(geo.index.count * k3))
+    markers.current.forEach((m, i) => {
+      if (m) m.visible = k3 >= (CRASH_EVENTS[i] / 16.5) || (i === 0 && k2 > 0.95)
+    })
+    const ph = x > 2.0 ? 2 : x > 0.85 ? 1 : 0
+    if (ph !== phase) setPhase(ph)
+  })
+  return (
+    <group>
+      <mesh position={[0, -3.4, -0.2]}>
+        <planeGeometry args={[10.6, 0.02]} />
+        <meshBasicMaterial color="#334155" />
+      </mesh>
+      <mesh ref={line} geometry={geo}>
+        <meshBasicMaterial color={CYAN} toneMapped={false} />
+      </mesh>
+      {CRASH_PRICES.filter((p) => p.tag).map((p, i) => {
+        const v = crashPt(p.m, p.v)
+        return (
+          <group key={p.m}>
+            <Label p={[v.x, v.y + 0.55, 0]} active={active && phase === 2} delay={100 + i * 220} className={`price ${p.red ? 'tone-red' : ''}`}>
+              {p.tag}
+            </Label>
+          </group>
+        )
+      })}
+      {events.map((p, i) => (
+        <mesh key={i} ref={(r) => (markers.current[i] = r)} position={p} visible={false}>
+          <sphereGeometry args={[0.2, 16, 16]} />
+          <meshBasicMaterial color={RED} toneMapped={false} transparent opacity={0.9} />
+        </mesh>
+      ))}
+      {[['Jan 2024', 0], ['Jan 2025', 12], ['Today', 16.5]].map(([lab, m]) => (
+        <Label key={lab} p={[crashPt(m, 0).x, -3.85, 0]} active={active && phase === 2} delay={0} className="axis">
+          {lab}
+        </Label>
+      ))}
+      <group ref={web} position={WEB_C}>
+        <group ref={edges}>
+          {WEB_EDGES.map(([a, b]) => {
+            const A = new THREE.Vector3(...WEB_POS[a])
+            const B = new THREE.Vector3(...WEB_POS[b])
+            const dir = B.clone().sub(A)
+            const q = new THREE.Quaternion().setFromUnitVectors(UP, dir.clone().normalize())
+            const mid = A.clone().addScaledVector(dir, 0.5)
+            return (
+              <mesh key={a + '-' + b} position={mid} quaternion={q} visible={false}>
+                <cylinderGeometry args={[0.04, 0.04, dir.length(), 8]} />
+                <meshBasicMaterial color={RED} toneMapped={false} transparent opacity={0} />
+              </mesh>
+            )
+          })}
+        </group>
+        <Node color={BLUE} size={0.36} />
+        {FLAGS.map((f, i) => (
+          <group key={f.name} ref={(r) => (flagNodes.current[i] = r)} position={[f.p[0] - WEB_C.x, f.p[1] - WEB_C.y, 0]}>
+            <Node color={RED} size={0.24} />
+          </group>
+        ))}
+        <Label p={[0, 1.75, 0]} active={active && phase === 1} delay={0} className="web">
+          Short report, 27 Aug 2024
+        </Label>
+      </group>
+    </group>
+  )
+}
+
+// Slide 5: a tall stack of filings next to who can afford to read them.
+function ProblemContrast({ active, reduced }) {
+  const tex = useMemo(() => docTexture(), [])
+  const hot = useMemo(() => docTexture(4), [])
+  const stack = useRef()
+  const crowd = useRef()
+  const N = 28
+  const dummy = useMemo(() => new THREE.Object3D(), [])
+  useEffect(() => {
+    const r = rng(9)
+    for (let i = 0; i < N; i++) {
+      dummy.position.set(-0.5 + (i % 7) * 0.34 + (r() - 0.5) * 0.08, -3.25, 0.9 + Math.floor(i / 7) * 0.34)
+      dummy.updateMatrix()
+      crowd.current.setMatrixAt(i, dummy.matrix)
+    }
+    crowd.current.instanceMatrix.needsUpdate = true
+  }, [dummy])
+  useFrame((st) => {
+    if (stack.current && !reduced) stack.current.rotation.y = Math.sin(st.clock.elapsedTime * 0.3) * 0.25
+  })
+  return (
+    <group position={[-0.4, 0.5, 0]} scale={0.82}>
+      <group ref={stack} position={[-3.6, 0, 0]}>
+        {Array.from({ length: 64 }, (_, i) => (
+          <mesh key={i} position={[0, -3.5 + i * 0.105, 0]} rotation={[-Math.PI / 2, 0, (i % 5) * 0.012]}>
+            <planeGeometry args={[2.4, 3.1]} />
+            <meshStandardMaterial map={i % 16 === 7 ? hot : tex} emissive={i % 16 === 7 ? RED : CYAN} emissiveIntensity={i % 16 === 7 ? 0.6 : 0.12} side={THREE.DoubleSide} />
+          </mesh>
+        ))}
+      </group>
+      <Label p={[-3.6, -4.15, 0]} active={active} delay={300} className="tiny">
+        Up to 460 pages per proxy
+      </Label>
+
+      <mesh position={[0.5, -3.5 + 3.1, 0]}>
+        <boxGeometry args={[1.3, 6.2, 1.3]} />
+        <meshStandardMaterial color={BLUE} emissive={BLUE} emissiveIntensity={1.0} />
+      </mesh>
+      <instancedMesh ref={crowd} args={[null, null, N]}>
+        <capsuleGeometry args={[0.08, 0.16, 4, 8]} />
+        <meshStandardMaterial color="#bfdbfe" emissive="#93c5fd" emissiveIntensity={0.8} />
+      </instancedMesh>
+      <Label p={[0.5, -4.15, 0]} active={active} delay={450} className="tiny">
+        <b>Big funds</b>
+        <span>Stewardship teams + ISS</span>
+      </Label>
+
+      <mesh position={[3.9, -3.5 + 0.07, 0]}>
+        <boxGeometry args={[1.3, 0.14, 1.3]} />
+        <meshStandardMaterial color={GREY} emissive={RED} emissiveIntensity={0.25} transparent opacity={0.7} />
+      </mesh>
+      <mesh position={[3.9, -3.5 + 3.1, 0]}>
+        <boxGeometry args={[1.3, 6.2, 1.3]} />
+        <meshBasicMaterial color="#334155" wireframe transparent opacity={0.18} />
+      </mesh>
+      <Label p={[3.9, -4.15, 0]} active={active} delay={600} className="tiny">
+        <b>48% of asset managers</b>
+        <span>No one</span>
+      </Label>
+    </group>
+  )
+}
+
 const SCENES = {
+  smciDots: (p) => <SmciDots {...p} />,
+  smciCrash: (p) => <SmciCrash {...p} />,
+  problemContrast: (p) => <ProblemContrast {...p} />,
   lenses: (p) => <Lenses {...p} />,
   cover: (p) => <Lens scale={1.4} {...p} />,
   svb: (p) => <PageCloud {...p} />,

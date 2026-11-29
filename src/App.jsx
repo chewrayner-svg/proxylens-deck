@@ -42,9 +42,9 @@ const st = () => ({ animationDelay: `${380 + order++ * 60}ms` })
 
 function Stat({ s }) {
   return (
-    <div className={`stat in tone-${s.tone || 'white'}`} style={st()}>
+    <div className={`stat in tone-${s.tone || 'white'} ${s.big ? 'stat-big' : ''}`} style={st()}>
       <div className="stat-value">{s.value}</div>
-      <div className="stat-label">{s.label}</div>
+      {s.label && <div className="stat-label">{s.label}</div>}
     </div>
   )
 }
@@ -243,8 +243,8 @@ function Overlay({ s, leaving }) {
           </div>
         )}
 
-        {s.callout && <p className="callout in" style={st()}>{s.callout}</p>}
-        {s.note && <p className="note in" style={st()}>{s.note}</p>}
+        {s.callout && <p className={`callout in ${s.calloutTone ? 'callout-' + s.calloutTone : ''}`} style={st()}>{s.callout}</p>}
+        {s.note && <p className={`note in ${s.noteSmall ? 'note-small' : ''}`} style={st()}>{s.note}</p>}
       </div>
     </div>
   )
