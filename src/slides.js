@@ -5,7 +5,6 @@
 // ProxyLens for small asset managers → features → competition → what's next → business → team → ask.
 
 import fidelity from './assets/logos/fidelity.png'
-import jpmorgan from './assets/logos/jpmorgan.png'
 import oaf from './assets/logos/oaf.png'
 import gic from './assets/logos/gic.png'
 import ubs from './assets/logos/ubs.png'
@@ -136,19 +135,6 @@ export const slides = [
       ],
     },
   },
-  {
-    scene: 'agent',
-    kicker: 'What Super Micro teaches us',
-    title: 'Right about the risk. No signal on timing.',
-    lede: 'Avoiding Super Micro in January 2024 meant missing a 4× rally. Use the grade to size positions, not to short.',
-    cards: [
-      { title: 'Auditor changes', body: 'Form 8-K, Item 4.01' },
-      { title: 'Late filings', body: 'NT 10-K notices' },
-      { title: 'Short reports', body: 'Published allegations' },
-    ],
-    cardsLabel: 'Next: alert when these hit a company that already grades badly',
-    note: 'One worked example so far. A real backtest needs similar companies whose flags never blew up.',
-  },
 
   // ───────── BUSINESS ─────────
   {
@@ -191,11 +177,11 @@ export const slides = [
     scene: 'team',
     layout: 'wide',
     kicker: 'The team',
-    title: 'Built by three Oxford students',
+    title: 'Built by three Oxford students with investment experience',
     team: [
-      { name: 'Rayner', photo: 'team/rayner.jpg', lines: ['3rd year Economics and Management', 'Hertford College, Oxford'], logos: [{ src: fidelity, alt: 'Fidelity Investments' }, { src: oaf, alt: 'Oxford Alpha Fund' }, { src: jpmorgan, alt: 'J.P. Morgan' }] },
-      { name: 'Jianguo', photo: 'team/jianguo.jpg', lines: ['4th year MChem', 'Oriel College, Oxford'], logos: [{ src: gic, alt: 'GIC' }, { src: oaf, alt: 'Oxford Alpha Fund' }] },
-      { name: 'Benwei', photo: 'team/benwei.jpg', lines: ['PPE', 'St Peter’s College, Oxford'], logos: [{ src: ubs, alt: 'UBS' }, { src: oaf, alt: 'Oxford Alpha Fund' }] },
+      { name: 'Rayner', photo: 'team/rayner.jpg', lines: ['3rd year Economics and Management', 'Hertford College, Oxford'], logos: [{ src: fidelity, alt: 'Fidelity Investments' }, { src: oaf, alt: 'Oxford Alpha Fund' }] },
+      { name: 'Jango', photo: 'team/jianguo.jpg', lines: ['4th year MChem', 'Oriel College, Oxford'], logos: [{ src: gic, alt: 'GIC' }, { src: oaf, alt: 'Oxford Alpha Fund' }] },
+      { name: 'Benwei', photo: 'team/benwei.jpg', lines: ['2nd year PPE', 'St Peter’s College, Oxford'], logos: [{ src: ubs, alt: 'UBS' }, { src: oaf, alt: 'Oxford Alpha Fund' }] },
     ],
   },
   {
