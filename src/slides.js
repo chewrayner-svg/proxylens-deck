@@ -15,7 +15,7 @@ export const slides = [
     scene: 'cover',
     layout: 'cover',
     title: 'ProxyLens',
-    lede: 'See the governance risks hidden in a company’s filings, before you invest or vote.',
+    lede: 'See the governance risks hidden in a company’s filings, before you invest.',
   },
   {
     scene: 'smciMap',
@@ -64,7 +64,7 @@ export const slides = [
     title: 'Only big funds can afford to read the filings properly.',
     split: [
       { heading: 'Big funds', tone: 'blue', items: ['In-house stewardship teams', 'Proxy advisers like ISS and Glass Lewis'] },
-      { heading: 'Everyone else', tone: 'white', items: ['Proxy statements run 70 to 460 pages', 'No one to read them, so they vote blind'] },
+      { heading: 'Everyone else', tone: 'white', items: ['Proxy statements run 70 to 460 pages', 'No one to read them, so they invest blind'] },
     ],
     stats: [{ value: '48%', label: 'of asset managers have no one working on stewardship', tone: 'red' }],
   },
@@ -140,11 +140,12 @@ export const slides = [
   {
     scene: 'market',
     kicker: 'Market',
-    title: 'A $400m market that only serves the biggest funds.',
+    title: 'Every asset manager needs governance research. Most can’t afford it.',
+    lede: 'We count every firm that picks and holds companies, whether or not it votes, at our $24k-a-year Pro price.',
     market: [
-      { tag: 'TAM', value: '~$400m', body: 'Global spend on proxy advice' },
-      { tag: 'SAM', value: '~$187m', body: '7,800 smaller managers and family offices that vote' },
-      { tag: 'SOM', value: '~$3.7m', body: '2% of them by year three' },
+      { tag: 'TAM', value: '~$700m', body: '29,000 firms: 16,500 US advisers, 4,600 European managers, 8,000 family offices' },
+      { tag: 'SAM', value: '~$335m', body: 'The 48% with no one working on stewardship' },
+      { tag: 'SOM', value: '~$6.7m', body: '2% of them, about 280 firms, by year three' },
     ],
   },
   {
