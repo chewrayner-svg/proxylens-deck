@@ -19,6 +19,8 @@ export const slides = [
   },
   {
     scene: 'smciDots',
+    kicker: 'Super Micro Computer · NASDAQ: SMCI',
+    pre: 'AI server maker. One of the hottest stocks of 2024.',
     title: 'Every red flag was public.',
     lede: 'Nobody connected them.',
     stats: [
@@ -27,6 +29,7 @@ export const slides = [
   },
   {
     scene: 'smciCrash',
+    kicker: 'Super Micro Computer · NASDAQ: SMCI',
     title: 'Then someone connected them.',
     timeline: [
       { when: 'Mar 2024', what: 'Peak, +290% in 3 months' },

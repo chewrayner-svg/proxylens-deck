@@ -662,7 +662,7 @@ const SMCI_PRICES = [
 const SMCI_EVENTS = [7.9, 8.0, 9.2] // Hindenburg, delayed 10-K, EY resigns
 function SmciPath({ active, reduced }) {
   const reveal = useReveal(active, 0.9)
-  const pt = (m, v) => new THREE.Vector3(-5 + (m * 10) / 16.5, -3.4 + (v / 114) * 6.8, 0)
+  const pt = (m, v) => new THREE.Vector3(-5.4 + (m * 9.3) / 16.5, -3.4 + (v / 114) * 6.8, 0)
   const { geo, events } = useMemo(() => {
     const path = new THREE.CurvePath()
     for (let i = 1; i < SMCI_PRICES.length; i++) {
@@ -771,10 +771,10 @@ const ease = (x) => {
 
 // Slides 2 and 3: four red flags around Super Micro's CEO, all public before Aug 2024.
 const FLAGS = [
-  { p: [-3.4, 2.6, 0], name: 'Annual report', sub: 'Accounting controls not effective', src: '10-K' },
-  { p: [2.7, 2.8, 0], name: 'SEC 2020', sub: '$17.5m settlement for faking revenue', src: 'SEC' },
-  { p: [-3.0, -2.5, 0], name: 'Ablecom', sub: 'Run by CEO’s brother', src: 'PROXY' },
-  { p: [2.6, -2.8, 0], name: 'Compuware', sub: 'Run by CEO’s brother', src: 'PROXY' },
+  { p: [-1.65, 1.35, 0], name: 'Annual report', sub: 'Accounting controls not effective', src: '10-K' },
+  { p: [1.6, 1.35, 0], name: 'SEC 2020', sub: '$17.5m settlement for faking revenue', src: 'SEC' },
+  { p: [-1.65, -1.45, 0], name: 'Ablecom', sub: 'Run by CEO’s brother', src: 'PROXY' },
+  { p: [1.6, -1.45, 0], name: 'Compuware', sub: 'Run by CEO’s brother', src: 'PROXY' },
 ]
 const FLAG_STEP = 0.4
 
@@ -807,6 +807,9 @@ function SmciDots({ active, reduced }) {
   return (
     <group>
       <Node color={BLUE} size={0.46} />
+      <Label p={[0, 0.82, 0]} active={active} delay={100} className="company">
+        Super Micro (SMCI)
+      </Label>
       <Label p={[0, -0.95, 0]} active={active} delay={150} className="core">
         <b>Charles Liang</b>
         <span>CEO and Chairman</span>
@@ -828,7 +831,7 @@ function SmciDots({ active, reduced }) {
       {FLAGS.map((f, i) => (
         <group key={f.name} ref={(r) => (nodes.current[i] = r)} position={f.p}>
           <Node color={RED} size={0.27} />
-          <Label p={[0, -0.72, 0]} active={active} delay={330 + i * FLAG_STEP * 1000} className="flag">
+          <Label p={[0, f.p[1] > 0 ? 0.95 : -0.95, 0]} active={active} delay={330 + i * FLAG_STEP * 1000} className="flag">
             <b>{f.name}</b>
             <span>{f.sub}</span>
             <i className="src">{f.src}</i>
@@ -850,7 +853,7 @@ const CRASH_PRICES = [
   { m: 16.5, v: 24, tag: '$24 today' },
 ]
 const CRASH_EVENTS = [7.9, 8.0, 9.2] // short report, delayed 10-K, auditor resigns
-const crashPt = (m, v) => new THREE.Vector3(-5 + (m * 10) / 16.5, -3.4 + (v / 114) * 6.8, 0)
+const crashPt = (m, v) => new THREE.Vector3(-5.4 + (m * 9.3) / 16.5, -3.4 + (v / 114) * 6.8, 0)
 const WEB_C = new THREE.Vector3(0, 0.6, 0.6)
 const WEB_POS = [[0, 0, 0], ...FLAGS.map((f) => [f.p[0] * 0.36, f.p[1] * 0.36, 0])]
 const WEB_EDGES = []
@@ -938,6 +941,7 @@ function SmciCrash({ active, reduced }) {
           <meshBasicMaterial color={RED} toneMapped={false} transparent opacity={0.9} />
         </mesh>
       ))}
+      <Label p={[0.6, 3.9, 0]} active={active && phase === 2} delay={0} className="axis chart-title">SMCI share price</Label>
       {[['Jan 2024', 0], ['Jan 2025', 12], ['Today', 16.5]].map(([lab, m]) => (
         <Label key={lab} p={[crashPt(m, 0).x, -3.85, 0]} active={active && phase === 2} delay={0} className="axis">
           {lab}
