@@ -105,10 +105,6 @@ export const slides = [
       { name: 'Strict', price: 'D', body: 'Tougher on pay and independence', highlight: true },
       { name: 'Your own', price: '?', body: 'Switch any rule on or off' },
     ],
-    pull: {
-      text: '“All investors should be able to pick from a range of voting policies to reflect their preferences.”',
-      cite: 'Larry Fink, Chairman and CEO of BlackRock, 2022',
-    },
   },
   {
     scene: 'grid',
@@ -130,7 +126,7 @@ export const slides = [
     scene: 'market',
     kicker: 'Market',
     title: 'Every asset manager needs governance research. Most can’t afford it.',
-    lede: 'We count every firm that picks and holds companies, whether or not it votes, at our $500-a-month ($6k-a-year) Pro price.',
+    lede: 'We count every firm that picks and holds individual companies, at our $500-a-month ($6k-a-year) Pro price.',
     market: [
       { tag: 'TAM', value: '~$174m', body: '29,000 firms: 16,500 US advisers, 4,600 European managers, 8,000 family offices' },
       { tag: 'SAM', value: '~$84m', body: 'The 48% with no one working on stewardship' },
