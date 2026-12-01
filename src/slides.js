@@ -130,11 +130,11 @@ export const slides = [
     scene: 'market',
     kicker: 'Market',
     title: 'Every asset manager needs governance research. Most can’t afford it.',
-    lede: 'We count every firm that picks and holds companies, whether or not it votes, at our $24k-a-year Pro price.',
+    lede: 'We count every firm that picks and holds companies, whether or not it votes, at our $500-a-month ($6k-a-year) Pro price.',
     market: [
-      { tag: 'TAM', value: '~$700m', body: '29,000 firms: 16,500 US advisers, 4,600 European managers, 8,000 family offices' },
-      { tag: 'SAM', value: '~$335m', body: 'The 48% with no one working on stewardship' },
-      { tag: 'SOM', value: '~$6.7m', body: '2% of them, about 280 firms, by year three' },
+      { tag: 'TAM', value: '~$174m', body: '29,000 firms: 16,500 US advisers, 4,600 European managers, 8,000 family offices' },
+      { tag: 'SAM', value: '~$84m', body: 'The 48% with no one working on stewardship' },
+      { tag: 'SOM', value: '~$1.7m', body: '2% of them, about 280 firms, by year three' },
     ],
   },
   {
@@ -143,11 +143,11 @@ export const slides = [
     title: 'A fraction of the cost of one analyst.',
     tiers: [
       { name: 'Free', price: '$0', body: '10 searches a month' },
-      { name: 'Pro', price: '$2k / mo', body: 'Small funds and family offices', highlight: true },
+      { name: 'Pro', price: '$500 / mo', body: 'Small funds and family offices', highlight: true },
       { name: 'Private', price: 'Custom', body: 'Angels and VCs' },
     ],
     stats: [
-      { value: '$24k', label: 'a year for Pro', tone: 'blue' },
+      { value: '$6k', label: 'a year for Pro', tone: 'blue' },
       { value: '$120k+', label: 'a year for one analyst', tone: 'strike' },
     ],
   },

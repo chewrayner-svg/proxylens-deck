@@ -1247,7 +1247,7 @@ const SCENES = {
   pricing: (p) => (
     <Bars
       items={[
-        { h: 1.8, color: BLUE, glow: 1.6 },
+        { h: 0.45, color: BLUE, glow: 1.6 },
         { h: 9, color: GREY, glow: 0.2, opacity: 0.55 },
       ]}
       {...p}
